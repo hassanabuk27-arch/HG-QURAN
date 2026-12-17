@@ -1,5 +1,4 @@
 
-import { AudioPlayer } from "@mediagrid/capacitor-native-audio";
 import { Capacitor } from "@capacitor/core";
 
 const API = "https://api.alquran.cloud/v1";
@@ -21,6 +20,7 @@ const DB_VERSION = 2;
 const NATIVE_AUDIO_ID = "hg-quran-recitation";
 const isNative = Capacitor.isNativePlatform();
 
+let AudioPlayer = null;
 let nativeAudioCreated = false;
 let nativeAudioReady = false;
 let nativeAudioBusy = false;
@@ -466,6 +466,18 @@ async function setupNativeAudio(source) {
   nativeAudioBusy = true;
 
   try {
+    // Load the audio plugin only when audio playback is requested.
+    if (!AudioPlayer) {
+      const nativeAudioModule =
+        await import("@mediagrid/capacitor-native-audio");
+
+      AudioPlayer = nativeAudioModule.AudioPlayer;
+
+      if (!AudioPlayer) {
+        throw new Error("Native audio plugin is unavailable.");
+      }
+    }
+
     if (!nativeAudioCreated) {
       const result = await AudioPlayer.create({
         audioId: NATIVE_AUDIO_ID,
@@ -602,7 +614,7 @@ async function stopAudio(invalidate = true, preserveContinuous = false) {
 
   clearPlayerSource();
 
-  if (isNative && nativeAudioCreated) {
+  if (isNative && nativeAudioCreated && AudioPlayer) {
     try {
       await AudioPlayer.stop({
         audioId: NATIVE_AUDIO_ID
@@ -865,7 +877,7 @@ $("playAudio")?.addEventListener("click", async () => {
 
     if (!ready) return;
   } else {
-    if (isNative && nativeAudioCreated && nativeAudioReady) {
+    if (isNative && nativeAudioCreated && nativeAudioReady && AudioPlayer) {
       try {
         const status = await AudioPlayer.isPlaying({
           audioId: NATIVE_AUDIO_ID
@@ -911,7 +923,7 @@ $("playAudio")?.addEventListener("click", async () => {
 $("pauseAudio")?.addEventListener("click", async () => {
   isContinuousPlaying = false;
 
-  if (isNative && nativeAudioCreated) {
+  if (isNative && nativeAudioCreated && AudioPlayer) {
     try {
       await AudioPlayer.pause({
         audioId: NATIVE_AUDIO_ID
