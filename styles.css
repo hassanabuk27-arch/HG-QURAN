@@ -8,16 +8,13 @@
   --muted: #64746b;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: var(--background);
   color: var(--text);
-  transition: background .3s, color .3s;
 }
 
 header {
@@ -35,33 +32,19 @@ header {
   gap: 14px;
 }
 
-.brand img {
-  border-radius: 14px;
-}
-
-.brand h1 {
-  margin: 0;
-  letter-spacing: 3px;
-}
-
-.brand p {
-  margin: 7px 0 0;
-  font-size: 13px;
-}
+.brand img { border-radius: 14px; }
+.brand h1 { margin: 0; letter-spacing: 3px; }
+.brand p { margin: 7px 0 0; font-size: 13px; }
 
 main {
-  width: 100%;
   max-width: 850px;
   margin: auto;
   padding: 18px;
 }
 
-section {
-  margin-bottom: 20px;
-}
+section { margin-bottom: 20px; }
 
-.welcome,
-.audio-panel {
+.welcome, .daily, .audio-panel {
   background: var(--card);
   padding: 22px;
   border-radius: 16px;
@@ -69,9 +52,7 @@ section {
   box-shadow: 0 3px 12px #0000000c;
 }
 
-.welcome h2 {
-  color: var(--green);
-}
+.welcome h2 { color: var(--green); }
 
 button {
   background: var(--green);
@@ -84,17 +65,10 @@ button {
   font-size: 14px;
 }
 
-button:active {
-  opacity: .75;
-}
+button:active { opacity: .75; }
+button:disabled { opacity: .5; }
 
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-input,
-select {
+input, select {
   width: 100%;
   padding: 14px;
   border: 1px solid #cbd5ce;
@@ -105,8 +79,19 @@ select {
   color: var(--text);
 }
 
-.surah-card,
-.ayah-card {
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.menu-grid button {
+  min-height: 75px;
+  font-size: 16px;
+}
+
+.surah-card, .ayah-card {
   background: var(--card);
   border-radius: 14px;
   padding: 17px;
@@ -119,18 +104,7 @@ select {
   border-left: 4px solid var(--gold);
 }
 
-.surah-card h3 {
-  color: var(--green);
-  margin: 0 0 8px;
-}
-
-.surah-card p {
-  color: var(--muted);
-}
-
-.ayah-card {
-  border-bottom: 2px solid #d4af3733;
-}
+.surah-card h3 { color: var(--green); }
 
 .arabic {
   font-size: 30px;
@@ -138,7 +112,6 @@ select {
   text-align: right;
   direction: rtl;
   font-family: "Traditional Arabic", "Noto Naskh Arabic", serif;
-  color: var(--text);
   padding: 12px 0;
 }
 
@@ -148,27 +121,19 @@ select {
   font-size: 15px;
 }
 
-.audio-panel {
-  margin: 18px 0;
+.audio-panel { margin: 18px 0; }
+.audio-panel h3 { color: var(--green); }
+
+.audio-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.audio-panel h3 {
-  color: var(--green);
-}
+audio { width: 100%; margin-top: 12px; }
 
-.audio-panel label {
-  display: block;
-  text-align: left;
-  margin-top: 12px;
-}
-
-audio {
-  width: 100%;
-  margin-top: 12px;
-}
-
-#downloadStatus,
-#audioStatus {
+#downloadStatus, #audioStatus {
   font-size: 13px;
   color: var(--muted);
 }
@@ -180,11 +145,7 @@ footer {
   font-size: 13px;
 }
 
-[hidden] {
-  display: none !important;
-}
-
-/* Dark mode */
+[hidden] { display: none !important; }
 
 body.dark {
   --background: #10251d;
@@ -199,25 +160,13 @@ body.dark .surah-card h3 {
   color: var(--gold);
 }
 
-body.dark input,
-body.dark select {
+body.dark input, body.dark select {
   border-color: #476354;
 }
 
 @media (max-width: 480px) {
-  main {
-    padding: 12px;
-  }
-
-  .brand h1 {
-    font-size: 23px;
-  }
-
-  .arabic {
-    font-size: 27px;
-  }
-
-  button {
-    max-width: 100%;
-  }
+  main { padding: 12px; }
+  .brand h1 { font-size: 23px; }
+  .arabic { font-size: 27px; }
+  .menu-grid { grid-template-columns: 1fr; }
 }
