@@ -8,14 +8,14 @@
   <meta name="description" content="HG QURAN - Read, Listen and Learn the Holy Quran">
   <title>HG QURAN</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <img src="icon.svg" alt="HG QURAN Logo" width="65" height="65">
+    <img src="icon.svg" alt="HG QURAN" width="60">
     <div>
       <h1>HG QURAN</h1>
       <p>Read • Listen • Learn • Reflect</p>
@@ -25,41 +25,74 @@
 </header>
 
 <main>
-  <section class="welcome">
-    <h2>Assalamu Alaikum</h2>
-    <p>Welcome to HG QURAN</p>
-    <button id="continueReading">Continue Reading</button>
-    <button id="showBookmarks">My Bookmarks</button>
+  <section id="homePage">
+    <div class="welcome">
+      <h2>Assalamu Alaikum</h2>
+      <p>Welcome to HG QURAN</p>
+    </div>
+
+    <div class="menu-grid">
+      <button id="openReader">📖 Read Quran</button>
+      <button id="openAudio">🎧 Quran Audio</button>
+      <button id="showBookmarks">🔖 My Bookmarks</button>
+    </div>
+
+    <section class="daily">
+      <h3>Daily Quran</h3>
+      <p>Read, reflect and grow through the words of Allah.</p>
+    </section>
   </section>
 
-  <section class="tools">
+  <section id="readerPage" hidden>
+    <button class="backHome">← Home</button>
+    <h2>Read Quran</h2>
     <input id="search" type="search" placeholder="Search Surah...">
-    <button id="downloadAll">Download All Surahs</button>
+    <section id="surahList">Loading Surahs...</section>
+
+    <section id="reader" hidden>
+      <button id="back">← Back to Surahs</button>
+      <h2 id="surahTitle"></h2>
+      <div id="ayahList"></div>
+    </section>
+  </section>
+
+  <section id="audioPage" hidden>
+    <button class="backHome">← Home</button>
+    <h2>🎧 Quran Audio</h2>
+    <p>Choose a Surah and listen to the Holy Quran.</p>
+
+    <label for="audioSurah">Select Surah</label>
+    <select id="audioSurah">
+      <option value="">Loading Surahs...</option>
+    </select>
+
+    <label for="audioReciter">Select Reciter</label>
+    <select id="audioReciter">
+      <option value="ar.alafasy">Mishary Rashid Alafasy</option>
+      <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
+      <option value="ar.husary">Mahmoud Khalil Al-Husary</option>
+      <option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option>
+    </select>
+
+    <div class="audio-panel">
+      <h3 id="audioTitle">Choose a Surah</h3>
+      <audio id="audioPlayer" controls preload="none"></audio>
+      <div class="audio-controls">
+        <button id="previousAudio">⏮ Previous</button>
+        <button id="playAudio">▶ Play</button>
+        <button id="nextAudio">Next ⏭</button>
+      </div>
+      <p id="audioStatus" aria-live="polite">Select a Surah to begin.</p>
+    </div>
+
+    <button id="downloadAudio">Download Audio</button>
     <p id="downloadStatus" aria-live="polite"></p>
   </section>
 
-  <section id="surahList">
-    <p>Loading Surahs...</p>
-  </section>
-
-  <section id="reader" hidden>
-    <button id="back">← Back to Surahs</button>
-    <h2 id="surahTitle"></h2>
-
-    <div class="audio-panel">
-      <h3>Quran Recitation</h3>
-      <label for="reciter">Choose Reciter</label>
-      <select id="reciter">
-        <option value="ar.alafasy">Mishary Rashid Alafasy</option>
-        <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
-        <option value="ar.husary">Mahmoud Khalil Al-Husary</option>
-        <option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option>
-      </select>
-      <audio id="audioPlayer" controls preload="none"></audio>
-      <p id="audioStatus" aria-live="polite">Choose a reciter to listen.</p>
-    </div>
-
-    <div id="ayahList"></div>
+  <section id="bookmarksPage" hidden>
+    <button class="backHome">← Home</button>
+    <h2>My Bookmarks</h2>
+    <div id="bookmarkList"></div>
   </section>
 </main>
 
