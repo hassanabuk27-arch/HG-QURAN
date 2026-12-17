@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064e3b">
+  <meta name="description" content="HG QURAN - Read, Listen and Learn the Holy Quran">
+  <title>HG QURAN</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>HG QURAN</h1>
+    <p>Read • Listen • Learn • Reflect</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Assalamu Alaikum</h2>
+      <p>Welcome to HG QURAN</p>
+    </section>
+
+    <section>
+      <input id="search" type="search" placeholder="Search Surah...">
+      <button id="downloadAll">Download All Surahs</button>
+    </section>
+
+    <section id="surahList">
+      <p>Loading Surahs...</p>
+    </section>
+
+    <section id="reader" hidden>
+      <button id="back">Back to Surahs</button>
+      <h2 id="surahTitle"></h2>
+      <div id="ayahList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>HG INTERNATIONAL © 2026</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
