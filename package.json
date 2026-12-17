@@ -1,0 +1,16 @@
+{
+  "name": "hg-quran",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HG QURAN Android Application",
+  "scripts": {
+    "build": "node scripts/copy-web.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
