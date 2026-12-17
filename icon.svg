@@ -1,0 +1,9 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#064e3b"/>
+  <circle cx="256" cy="256" r="180" fill="none" stroke="#d4af37" stroke-width="12"/>
+  <path d="M150 170 Q256 120 362 170 L362 340 Q256 290 150 340 Z" fill="#fff" stroke="#d4af37" stroke-width="9"/>
+  <path d="M256 155 V325" stroke="#064e3b" stroke-width="7"/>
+  <text x="256" y="255" text-anchor="middle" font-size="66" fill="#064e3b" font-weight="bold">HG</text>
+  <text x="256" y="390" text-anchor="middle" font-size="35" fill="#d4af37" font-weight="bold">QUR'AN</text>
+</svg>
