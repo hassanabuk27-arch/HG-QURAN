@@ -182,18 +182,30 @@ label {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 18px;
-  margin: 15px 0;
+  padding: 14px;
+  margin: 10px 0;
   box-shadow: 0 2px 9px #0000000d;
+}
+
+.bismillah {
+  font-size: 30px;
+  text-align: center;
+  direction: rtl;
+  line-height: 1.7;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  font-family: "Traditional Arabic", "Noto Naskh Arabic", serif;
 }
 
 .arabic {
   font-size: 30px;
-  line-height: 2.2;
+  line-height: 2;
   text-align: right;
   direction: rtl;
   font-family: "Traditional Arabic", "Noto Naskh Arabic", serif;
-  padding: 12px 0;
+  padding: 4px 0;
+  margin: 0;
   color: var(--text);
 }
 
@@ -298,16 +310,16 @@ body.dark .surah-item:hover {
     font-size: 13px;
   }
 
-  .arabic {
+  .arabic,
+  .bismillah {
     font-size: 27px;
-    line-height: 2.1;
   }
 
   .ayah {
-    padding: 13px;
+    padding: 12px;
   }
 
   .brand h1 {
     font-size: 23px;
   }
-}
+    }
