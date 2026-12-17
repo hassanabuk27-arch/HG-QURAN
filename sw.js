@@ -1,12 +1,13 @@
 
-const CACHE_NAME = "hg-quran-v2";
+const CACHE_NAME = "hg-quran-v4";
 
 const FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./icon.svg"
 ];
 
 self.addEventListener("install", event => {
@@ -20,7 +21,8 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key => key.startsWith("hg-quran-") && key !== CACHE_NAME)
+        keys
+          .filter(key => key.startsWith("hg-quran-") && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     )
@@ -51,10 +53,13 @@ self.addEventListener("fetch", event => {
 
         return response;
       } catch {
-        return new Response("Offline: This page is not cached yet.", {
-          status: 503,
-          headers: { "Content-Type": "text/plain" }
-        });
+        return new Response(
+          "Offline: This page is not cached yet.",
+          {
+            status: 503,
+            headers: { "Content-Type": "text/plain" }
+          }
+        );
       }
     })
   );
