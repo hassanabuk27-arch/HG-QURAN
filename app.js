@@ -587,4 +587,273 @@ async function loadAudioSurahs() {
   }
 }
 
+/* ==========================================
+   STOP AUDIO
+========================================== */
+
+function clearPlayerSource() {
+  const player = $("audioPlayer");
+  if (!player) return;
+
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+
+  if (player.dataset.objectUrl) {
+    URL.revokeObjectURL(player.dataset.objectUrl);
+    delete player.dataset.objectUrl;
+  }
+}
+
+async function stopAudio(invalidate = true, preserveContinuous = false) {
+  if (invalidate) audioGeneration++;
+
+  if (!preserveContinuous) {
+    isContinuousPlaying = false;
+  }
+
+  clearPlayerSource();
+
+  if (isNative && nativeAudioCreated && AudioPlayer) {
+    try {
+      await AudioPlayer.stop({
+        audioId: NATIVE_AUDIO_ID
+      });
+    } catch (error) {
+      console.warn("Native audio stop:", error);
+    }
+  }
+
+  audioQueue = [];
+  audioIndex = 0;
+  isChangingTrack = false;
+  lastAdvancedTrackKey = "";
+}
+
+/* ==========================================
+   PREPARE AUDIO
+========================================== */
+
+async function prepareAudio(surahOverride, keepPlaying = false) {
+  const surah = Number(
+    surahOverride || $("audioSurah")?.value
+  );
+
+  const reciter = $("audioReciter")?.value;
+
+  if (!surah || !reciter) {
+    setAudioStatus("Select a Surah and reciter.");
+    return false;
+  }
+
+  const shouldContinue = keepPlaying && isContinuousPlaying;
+  const generation = ++audioGeneration;
+
+  await stopAudio(false, shouldContinue);
+
+  audioSurahNumber = surah;
+  setAudioStatus("Preparing audio...");
+
+  try {
+    const data = await apiGet(
+      `${API}/surah/${surah}/${reciter}`
+    );
+
+    if (generation !== audioGeneration) return false;
+
+    const cached = await getAllAudio();
+
+    if (generation !== audioGeneration) return false;
+
+    const prefix = `${reciter}-${surah}-`;
+
+    const saved = cached.filter(item =>
+      item.id.startsWith(prefix)
+    );
+
+    if (saved.length === data.ayahs.length) {
+      saved.sort((a, b) =>
+        Number(a.id.slice(prefix.length)) -
+        Number(b.id.slice(prefix.length))
+      );
+
+      audioQueue = saved.map(item => ({
+        id: item.id,
+        blob: item.blob
+      }));
+
+      setAudioStatus("Downloaded audio ready.");
+    } else {
+      audioQueue = data.ayahs.map(ayah => ({
+        id: `${reciter}-${surah}-${ayah.numberInSurah}`,
+        url: ayah.audio
+      }));
+
+      setAudioStatus("Audio ready.");
+    }
+
+    audioIndex = 0;
+    lastAdvancedTrackKey = "";
+    return true;
+
+  } catch (error) {
+    if (generation === audioGeneration) {
+      setAudioStatus(
+        "Unable to load audio. Check your internet connection."
+      );
+    }
+
+    return false;
+  }
+}
+
+/* ==========================================
+   PLAY CURRENT AUDIO
+========================================== */
+
+async function playCurrentAudio() {
+  const item = audioQueue[audioIndex];
+  if (!item) return false;
+
+  const generation = audioGeneration;
+
+  updateAudioTitle();
+
+  try {
+    if (isNative && item.url) {
+      clearPlayerSource();
+
+      await setupNativeAudio(item.url);
+
+      if (generation !== audioGeneration) return false;
+
+      await AudioPlayer.play({
+        audioId: NATIVE_AUDIO_ID
+      });
+
+      if (generation !== audioGeneration) {
+        await AudioPlayer.pause({
+          audioId: NATIVE_AUDIO_ID
+        });
+        return false;
+      }
+
+      setAudioStatus("Now playing. Background audio is enabled.");
+      return true;
+    }
+
+    const player = $("audioPlayer");
+
+    if (!player) {
+      throw new Error("Audio player element not found.");
+    }
+
+    clearPlayerSource();
+
+    let url = item.url;
+
+    if (item.blob) {
+      url = URL.createObjectURL(item.blob);
+      player.dataset.objectUrl = url;
+    }
+
+    player.src = url;
+    player.load();
+
+    await player.play();
+
+    if (generation !== audioGeneration) {
+      player.pause();
+      return false;
+    }
+
+    setAudioStatus("Now playing.");
+    return true;
+
+  } catch (error) {
+    console.error("Audio playback error:", error);
+
+    if (generation === audioGeneration) {
+      setAudioStatus(
+        "Playback could not start. Check your connection and press Play again."
+      );
+    }
+
+    return false;
+  }
+}
+
+/* ==========================================
+   NEXT AYAH / NEXT SURAH
+   DUPLICATE END EVENT PROTECTION
+========================================== */
+
+async function playNextAutomatically() {
+  if (!isContinuousPlaying || isChangingTrack) return;
+
+  const endedTrackKey =
+    `${audioGeneration}:${audioSurahNumber}:${audioIndex}`;
+
+  // Hana sanarwar ƙarshen aya guda ta tsallake aya sau biyu.
+  if (lastAdvancedTrackKey === endedTrackKey) return;
+
+  lastAdvancedTrackKey = endedTrackKey;
+  isChangingTrack = true;
+
+  try {
+    if (audioIndex < audioQueue.length - 1) {
+      audioIndex++;
+
+      await playCurrentAudio();
+      return;
+    }
+
+    if (audioSurahNumber >= 114) {
+      isContinuousPlaying = false;
+
+      setAudioStatus(
+        "Alhamdulillah! Complete Quran playback finished."
+      );
+
+      if ($("audioTitle")) {
+        $("audioTitle").textContent = "Quran Completed";
+      }
+
+      return;
+    }
+
+    const nextSurah = audioSurahNumber + 1;
+
+    if ($("audioSurah")) {
+      $("audioSurah").value = String(nextSurah);
+    }
+
+    setAudioStatus("Moving to the next Surah...");
+
+    const ready = await prepareAudio(nextSurah, true);
+
+    if (!ready) {
+      isContinuousPlaying = false;
+
+      setAudioStatus(
+        "Could not load the next Surah. Press Play to continue."
+      );
+      return;
+    }
+
+    if (isContinuousPlaying) {
+      await playCurrentAudio();
+    }
+
+  } catch (error) {
+    console.error("Next Ayah error:", error);
+    isContinuousPlaying = false;
+
+    setAudioStatus("Audio stopped. Press Play to try again.");
+
+  } finally {
+    isChangingTrack = false;
+  }
+}
+
                                        
