@@ -1,26 +1,35 @@
 
 :root {
   --green: #064e3b;
+  --green-light: #087653;
   --gold: #d4af37;
   --background: #f3f7f4;
   --text: #18352b;
   --card: #ffffff;
   --muted: #64746b;
+  --border: #dce6df;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
 
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: var(--background);
   color: var(--text);
+  transition: background .2s, color .2s;
 }
 
 header {
   background: var(--green);
   color: white;
-  padding: 22px 15px;
+  padding: 20px 15px;
   text-align: center;
   border-bottom: 4px solid var(--gold);
 }
@@ -32,19 +41,38 @@ header {
   gap: 14px;
 }
 
-.brand img { border-radius: 14px; }
-.brand h1 { margin: 0; letter-spacing: 3px; }
-.brand p { margin: 7px 0 0; font-size: 13px; }
+.brand img {
+  border-radius: 14px;
+}
+
+.brand h1 {
+  margin: 0;
+  letter-spacing: 3px;
+}
+
+.brand p {
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+
+header button {
+  margin-top: 15px;
+}
 
 main {
+  width: 100%;
   max-width: 850px;
   margin: auto;
   padding: 18px;
 }
 
-section { margin-bottom: 20px; }
+section {
+  margin-bottom: 20px;
+}
 
-.welcome, .daily, .audio-panel {
+.welcome,
+.daily,
+.audio-panel {
   background: var(--card);
   padding: 22px;
   border-radius: 16px;
@@ -52,7 +80,9 @@ section { margin-bottom: 20px; }
   box-shadow: 0 3px 12px #0000000c;
 }
 
-.welcome h2 { color: var(--green); }
+.welcome h2 {
+  color: var(--green);
+}
 
 button {
   background: var(--green);
@@ -63,20 +93,38 @@ button {
   cursor: pointer;
   margin: 5px;
   font-size: 14px;
+  transition: background .2s, transform .15s;
 }
 
-button:active { opacity: .75; }
-button:disabled { opacity: .5; }
+button:hover {
+  background: var(--green-light);
+}
 
-input, select {
+button:active {
+  transform: scale(.98);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+input,
+select {
   width: 100%;
   padding: 14px;
-  border: 1px solid #cbd5ce;
+  border: 1px solid var(--border);
   border-radius: 10px;
   margin: 7px 0;
   font-size: 16px;
   background: var(--card);
   color: var(--text);
+}
+
+label {
+  display: block;
+  margin-top: 14px;
+  font-weight: bold;
 }
 
 .menu-grid {
@@ -88,23 +136,56 @@ input, select {
 
 .menu-grid button {
   min-height: 75px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
-.surah-card, .ayah-card {
-  background: var(--card);
-  border-radius: 14px;
+.backHome {
+  margin-bottom: 15px;
+}
+
+#surahList {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.surah-item {
+  display: block;
+  width: 100%;
+  margin: 0;
   padding: 17px;
-  margin: 12px 0;
+  text-align: left;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--gold);
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.surah-item:hover {
+  background: #e8f3ed;
+  color: var(--green);
+}
+
+#reader {
+  margin-top: 15px;
+}
+
+#surahTitle {
+  text-align: center;
+  color: var(--green);
+  padding: 15px 5px;
+}
+
+.ayah {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 15px 0;
   box-shadow: 0 2px 9px #0000000d;
 }
-
-.surah-card {
-  cursor: pointer;
-  border-left: 4px solid var(--gold);
-}
-
-.surah-card h3 { color: var(--green); }
 
 .arabic {
   font-size: 30px;
@@ -113,29 +194,56 @@ input, select {
   direction: rtl;
   font-family: "Traditional Arabic", "Noto Naskh Arabic", serif;
   padding: 12px 0;
+  color: var(--text);
 }
 
 .translation {
   line-height: 1.9;
   color: var(--muted);
   font-size: 15px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
 }
 
-.audio-panel { margin: 18px 0; }
-.audio-panel h3 { color: var(--green); }
+.ayah button {
+  margin-top: 10px;
+}
+
+.audio-panel {
+  margin: 18px 0;
+}
+
+.audio-panel h3 {
+  color: var(--green);
+}
+
+audio {
+  width: 100%;
+  margin-top: 12px;
+}
 
 .audio-controls {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 12px;
 }
 
-audio { width: 100%; margin-top: 12px; }
-
-#downloadStatus, #audioStatus {
+#downloadStatus,
+#audioStatus {
   font-size: 13px;
   color: var(--muted);
+  line-height: 1.6;
+}
+
+#bookmarkList {
+  display: grid;
+  gap: 10px;
+}
+
+#bookmarkList button {
+  margin: 3px;
 }
 
 footer {
@@ -143,30 +251,63 @@ footer {
   padding: 25px 12px;
   color: var(--muted);
   font-size: 13px;
+  border-top: 1px solid var(--border);
+  margin-top: 25px;
 }
 
-[hidden] { display: none !important; }
+/* DARK MODE */
 
 body.dark {
-  --background: #10251d;
-  --text: #f2f7f3;
-  --card: #1b382c;
-  --muted: #c1d0c6;
+  --background: #101b17;
+  --text: #e5eee8;
+  --card: #1b2b24;
+  --muted: #b0c0b6;
+  --border: #344a3d;
 }
 
 body.dark .welcome h2,
-body.dark .audio-panel h3,
-body.dark .surah-card h3 {
-  color: var(--gold);
+body.dark #surahTitle,
+body.dark .audio-panel h3 {
+  color: #e5c45b;
 }
 
-body.dark input, body.dark select {
-  border-color: #476354;
+body.dark .surah-item {
+  background: var(--card);
+  color: var(--text);
 }
+
+body.dark .surah-item:hover {
+  background: #263d31;
+  color: #e5c45b;
+}
+
+/* MOBILE */
 
 @media (max-width: 480px) {
-  main { padding: 12px; }
-  .brand h1 { font-size: 23px; }
-  .arabic { font-size: 27px; }
-  .menu-grid { grid-template-columns: 1fr; }
+  main {
+    padding: 12px;
+  }
+
+  .menu-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .menu-grid button {
+    padding: 12px 7px;
+    font-size: 13px;
+  }
+
+  .arabic {
+    font-size: 27px;
+    line-height: 2.1;
+  }
+
+  .ayah {
+    padding: 13px;
+  }
+
+  .brand h1 {
+    font-size: 23px;
+  }
 }
