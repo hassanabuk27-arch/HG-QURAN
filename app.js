@@ -1,19 +1,27 @@
-// HG QURAN - APP.JS
-// Quran reader, translation, bookmarks, audio and offline storage.
+
+/* ==========================================
+   HG QURAN - COMPLETE APP.JS
+   Continuous Quran Audio Playback
+========================================== */
 
 const API = "https://api.alquran.cloud/v1";
 const $ = id => document.getElementById(id);
 
 let allSurahs = [];
 let currentSurah = null;
+
 let audioQueue = [];
 let audioIndex = 0;
 let audioGeneration = 0;
+let audioSurahNumber = 1;
+let isContinuousPlaying = false;
 
 const DB_NAME = "HGQuranDB";
 const DB_VERSION = 2;
 
-// DATABASE
+/* ==========================================
+   DATABASE
+========================================== */
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -81,7 +89,9 @@ const getAudio = id =>
 const getAllAudio = () =>
   dbAction("audio", "readonly", s => s.getAll());
 
-// API
+/* ==========================================
+   API
+========================================== */
 
 async function apiGet(url) {
   const response = await fetch(url);
@@ -99,7 +109,9 @@ async function apiGet(url) {
   return json.data;
 }
 
-// BISMILLAH DUPLICATE PREVENTION
+/* ==========================================
+   BISMILLAH DISPLAY
+========================================== */
 
 function normalizeArabic(text) {
   return String(text || "")
@@ -110,6 +122,7 @@ function normalizeArabic(text) {
 
 function firstAyahHasBismillah(ayahs) {
   const firstText = normalizeArabic(ayahs?.[0]?.text);
+
   const bismillah = normalizeArabic(
     "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
   );
@@ -117,22 +130,25 @@ function firstAyahHasBismillah(ayahs) {
   return firstText.startsWith(bismillah);
 }
 
-function shouldShowSeparateBismillah(surahNumber, ayahs) {
-  if (surahNumber === 1 || surahNumber === 9) {
+function shouldShowSeparateBismillah(number, ayahs) {
+  if (number === 1 || number === 9) {
     return false;
   }
 
   return !firstAyahHasBismillah(ayahs);
 }
 
-// PAGE NAVIGATION
+/* ==========================================
+   PAGE NAVIGATION
+========================================== */
 
 function showPage(page) {
-  ["homePage", "readerPage", "audioPage", "bookmarksPage"].forEach(id => {
-    if ($(id)) {
-      $(id).hidden = id !== page;
-    }
-  });
+  ["homePage", "readerPage", "audioPage", "bookmarksPage"]
+    .forEach(id => {
+      if ($(id)) {
+        $(id).hidden = id !== page;
+      }
+    });
 }
 
 function goHome() {
@@ -165,7 +181,9 @@ $("back")?.addEventListener("click", () => {
   $("surahList").hidden = false;
 });
 
-// SURAH LIST
+/* ==========================================
+   SURAH LIST
+========================================== */
 
 async function loadSurahs() {
   const list = $("surahList");
@@ -177,7 +195,7 @@ async function loadSurahs() {
   try {
     allSurahs = await apiGet(`${API}/surah`);
     renderSurahList(allSurahs);
-  } catch (error) {
+  } catch {
     allSurahs = await getAllSurahs().catch(() => []);
 
     if (allSurahs.length) {
@@ -223,7 +241,9 @@ $("search")?.addEventListener("input", event => {
   );
 });
 
-// QURAN READER
+/* ==========================================
+   QURAN READER
+========================================== */
 
 async function openSurah(number) {
   $("surahList").hidden = true;
@@ -244,7 +264,7 @@ async function openSurah(number) {
     };
 
     await saveSurah(data);
-  } catch (error) {
+  } catch {
     data = await getSurah(number);
 
     if (!data) {
@@ -265,17 +285,7 @@ async function openSurah(number) {
   const container = $("ayahList");
   container.innerHTML = "";
 
-  // Display Bismillah separately above the first Ayah.
-  // Never add it if the API already includes it in the first Ayah.
-  // Al-Fatihah has its own Bismillah Ayah.
-  // At-Tawbah does not begin with Bismillah.
-
-  const showBismillah = shouldShowSeparateBismillah(
-    number,
-    arabicAyahs
-  );
-
-  if (showBismillah) {
+  if (shouldShowSeparateBismillah(number, arabicAyahs)) {
     const bismillah = document.createElement("p");
 
     bismillah.className = "bismillah";
@@ -327,7 +337,9 @@ async function continueReading() {
   }
 }
 
-// BOOKMARKS
+/* ==========================================
+   BOOKMARKS
+========================================== */
 
 function getBookmarks() {
   try {
@@ -407,7 +419,9 @@ function renderBookmarks() {
   });
 }
 
-// AUDIO
+/* ==========================================
+   AUDIO - RECITERS
+========================================== */
 
 const RECITERS = {
   "ar.alafasy": "Mishary Rashid Alafasy",
@@ -415,6 +429,12 @@ const RECITERS = {
   "ar.husary": "Mahmoud Khalil Al-Husary",
   "ar.minshawi": "Mohamed Siddiq Al-Minshawi"
 };
+
+function setAudioStatus(message) {
+  if ($("audioStatus")) {
+    $("audioStatus").textContent = message;
+  }
+}
 
 async function loadAudioSurahs() {
   const select = $("audioSurah");
@@ -445,16 +465,16 @@ async function loadAudioSurahs() {
   }
 }
 
-function setAudioStatus(message) {
-  if ($("audioStatus")) {
-    $("audioStatus").textContent = message;
-  }
-}
+/* ==========================================
+   AUDIO STOP
+========================================== */
 
 function stopAudio(invalidate = true) {
   if (invalidate) {
     audioGeneration++;
   }
+
+  isContinuousPlaying = false;
 
   const player = $("audioPlayer");
 
@@ -473,8 +493,15 @@ function stopAudio(invalidate = true) {
   audioIndex = 0;
 }
 
-async function prepareAudio() {
-  const surah = Number($("audioSurah")?.value);
+/* ==========================================
+   PREPARE AUDIO
+========================================== */
+
+async function prepareAudio(surahOverride) {
+  const surah = Number(
+    surahOverride || $("audioSurah")?.value
+  );
+
   const reciter = $("audioReciter")?.value;
 
   if (!surah || !reciter) {
@@ -485,6 +512,9 @@ async function prepareAudio() {
   const generation = ++audioGeneration;
 
   stopAudio(false);
+
+  audioSurahNumber = surah;
+
   setAudioStatus("Preparing audio...");
 
   try {
@@ -504,7 +534,6 @@ async function prepareAudio() {
       item.id.startsWith(prefix)
     );
 
-    // Use downloaded audio only when every Ayah is available.
     if (saved.length === data.ayahs.length) {
       saved.sort((a, b) =>
         Number(a.id.slice(prefix.length)) -
@@ -528,6 +557,7 @@ async function prepareAudio() {
 
     audioIndex = 0;
     return true;
+
   } catch {
     setAudioStatus(
       "Unable to load audio. Check your internet connection."
@@ -537,11 +567,11 @@ async function prepareAudio() {
   }
 }
 
-async function playCurrentAudio() {
-  if (!audioQueue.length) {
-    if (!await prepareAudio()) return;
-  }
+/* ==========================================
+   PLAY CURRENT AYAH
+========================================== */
 
+async function playCurrentAudio() {
   const item = audioQueue[audioIndex];
 
   if (!item) return;
@@ -549,6 +579,11 @@ async function playCurrentAudio() {
   const player = $("audioPlayer");
 
   try {
+    if (player.dataset.objectUrl) {
+      URL.revokeObjectURL(player.dataset.objectUrl);
+      delete player.dataset.objectUrl;
+    }
+
     let url = item.url;
 
     if (item.blob) {
@@ -561,63 +596,170 @@ async function playCurrentAudio() {
 
     await player.play();
 
+    const surahName =
+      $("audioSurah")?.selectedOptions[0]?.textContent ||
+      `Surah ${audioSurahNumber}`;
+
     if ($("audioTitle")) {
       $("audioTitle").textContent =
-        `Surah ${$("audioSurah").selectedOptions[0]?.textContent || ""} - Ayah ${audioIndex + 1}`;
+        `${surahName} - Ayah ${audioIndex + 1}`;
     }
 
-    setAudioStatus("Now playing.");
+    setAudioStatus("Now playing continuously.");
+
   } catch {
     setAudioStatus(
-      "Playback could not start. Try again."
+      "Playback could not start. Press Play to try again."
     );
   }
 }
 
-$("playAudio")?.addEventListener(
-  "click",
-  playCurrentAudio
-);
+/* ==========================================
+   AUTOMATIC NEXT AYAH / SURAH
+========================================== */
 
-$("previousAudio")?.addEventListener(
-  "click",
-  async () => {
-    if (!audioQueue.length && !await prepareAudio()) {
-      return;
-    }
+async function playNextAutomatically() {
+  if (!isContinuousPlaying) return;
 
-    audioIndex = Math.max(0, audioIndex - 1);
-    playCurrentAudio();
+  if (audioIndex < audioQueue.length - 1) {
+    audioIndex++;
+    await playCurrentAudio();
+    return;
   }
-);
 
-$("nextAudio")?.addEventListener(
-  "click",
-  async () => {
-    if (!audioQueue.length && !await prepareAudio()) {
-      return;
+  if (audioSurahNumber >= 114) {
+    isContinuousPlaying = false;
+
+    setAudioStatus(
+      "Alhamdulillah! Complete Quran playback finished."
+    );
+
+    if ($("audioTitle")) {
+      $("audioTitle").textContent = "Quran Completed";
     }
 
-    if (audioIndex < audioQueue.length - 1) {
-      audioIndex++;
-      playCurrentAudio();
-    } else {
-      setAudioStatus("Surah completed.");
-    }
+    return;
   }
-);
 
-$("audioPlayer")?.addEventListener(
-  "ended",
-  () => {
-    if (audioIndex < audioQueue.length - 1) {
-      audioIndex++;
-      playCurrentAudio();
-    } else {
-      setAudioStatus("Surah completed.");
-    }
+  const nextSurah = audioSurahNumber + 1;
+
+  $("audioSurah").value = String(nextSurah);
+
+  setAudioStatus("Moving to the next Surah...");
+
+  const ready = await prepareAudio(nextSurah);
+
+  if (ready && isContinuousPlaying) {
+    await playCurrentAudio();
   }
-);
+}
+
+/* ==========================================
+   PLAY BUTTON
+========================================== */
+
+$("playAudio")?.addEventListener("click", async () => {
+  const selectedSurah = Number($("audioSurah")?.value);
+
+  if (
+    !audioQueue.length ||
+    selectedSurah !== audioSurahNumber
+  ) {
+    const ready = await prepareAudio(selectedSurah);
+
+    if (!ready) return;
+  }
+
+  isContinuousPlaying = true;
+  await playCurrentAudio();
+});
+
+/* ==========================================
+   PREVIOUS AYAH
+========================================== */
+
+$("previousAudio")?.addEventListener("click", async () => {
+  if (!audioQueue.length) {
+    const ready = await prepareAudio();
+
+    if (!ready) return;
+  }
+
+  if (audioIndex > 0) {
+    audioIndex--;
+    isContinuousPlaying = true;
+    await playCurrentAudio();
+  }
+});
+
+/* ==========================================
+   NEXT AYAH
+========================================== */
+
+$("nextAudio")?.addEventListener("click", async () => {
+  if (!audioQueue.length) {
+    const ready = await prepareAudio();
+
+    if (!ready) return;
+  }
+
+  isContinuousPlaying = true;
+  await playNextAutomatically();
+});
+
+/* ==========================================
+   AUTOMATIC PLAY WHEN AUDIO ENDS
+========================================== */
+
+$("audioPlayer")?.addEventListener("ended", async () => {
+  await playNextAutomatically();
+});
+
+/* ==========================================
+   AUDIO ERROR
+========================================== */
+
+$("audioPlayer")?.addEventListener("error", () => {
+  if (isContinuousPlaying) {
+    setAudioStatus(
+      "Audio connection interrupted. Check internet and press Play."
+    );
+  }
+});
+
+/* ==========================================
+   CHANGE SURAH
+========================================== */
+
+$("audioSurah")?.addEventListener("change", () => {
+  stopAudio();
+
+  audioSurahNumber = Number($("audioSurah").value);
+
+  if ($("audioTitle")) {
+    $("audioTitle").textContent = "Choose Play to begin";
+  }
+
+  setAudioStatus("Surah selected. Press Play.");
+});
+
+/* ==========================================
+   CHANGE RECITER
+========================================== */
+
+$("audioReciter")?.addEventListener("change", () => {
+  stopAudio();
+
+  if ($("audioTitle")) {
+    $("audioTitle").textContent = "Choose Play to begin";
+  }
+
+  setAudioStatus("Reciter changed. Press Play.");
+});
+
+/* ==========================================
+   DOWNLOAD AUDIO
+========================================== */
 
 $("downloadAudio")?.addEventListener(
   "click",
@@ -664,13 +806,16 @@ async function downloadSelectedAudio() {
 
     $("downloadStatus").textContent =
       "Download completed. Audio is saved on this device.";
+
   } catch {
     $("downloadStatus").textContent =
       "Download failed. Check internet and device storage.";
   }
 }
 
-// DARK MODE
+/* ==========================================
+   DARK MODE
+========================================== */
 
 $("themeToggle")?.addEventListener("click", () => {
   document.body.classList.toggle("dark");
@@ -695,7 +840,9 @@ if (localStorage.getItem("hgDarkMode") === "1") {
   }
 }
 
-// SERVICE WORKER
+/* ==========================================
+   SERVICE WORKER
+========================================== */
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -705,6 +852,8 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// START APP
+/* ==========================================
+   START APP
+========================================== */
 
 showPage("homePage");
