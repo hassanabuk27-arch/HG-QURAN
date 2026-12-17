@@ -1,11 +1,11 @@
 
-const CACHE_NAME = "hg-quran-v4";
+const CACHE_NAME = "hg-quran-v5";
 
 const FILES = [
   "./",
   "./index.html",
   "./styles.css",
-  "./app.js",
+  "./app.bundle.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
@@ -22,7 +22,9 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith("hg-quran-") && key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("hg-quran-") && key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       )
     )
@@ -48,18 +50,14 @@ self.addEventListener("fetch", event => {
 
         if (response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          cache.put(request, response.clone());
+          await cache.put(request, response.clone());
         }
 
         return response;
       } catch {
-        return new Response(
-          "Offline: This page is not cached yet.",
-          {
-            status: 503,
-            headers: { "Content-Type": "text/plain" }
-          }
-        );
+        return new Response("Offline", {
+          status: 503
+        });
       }
     })
   );
