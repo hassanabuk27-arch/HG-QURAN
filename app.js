@@ -856,4 +856,295 @@ async function playNextAutomatically() {
   }
 }
 
+/* ==========================================
+   PLAY BUTTON
+========================================== */
+
+$("playAudio")?.addEventListener("click", async () => {
+  const selectedSurah = Number($("audioSurah")?.value);
+
+  if (!selectedSurah) {
+    setAudioStatus("Please select a Surah.");
+    return;
+  }
+
+  const player = $("audioPlayer");
+
+  if (
+    !audioQueue.length ||
+    selectedSurah !== audioSurahNumber
+  ) {
+    isContinuousPlaying = false;
+
+    const ready = await prepareAudio(selectedSurah);
+
+    if (!ready) return;
+  } else {
+    if (
+      isNative &&
+      nativeAudioCreated &&
+      nativeAudioReady &&
+      AudioPlayer
+    ) {
+      try {
+        const status = await AudioPlayer.isPlaying({
+          audioId: NATIVE_AUDIO_ID
+        });
+
+        if (!status.isPlaying) {
+          isContinuousPlaying = true;
+
+          await AudioPlayer.play({
+            audioId: NATIVE_AUDIO_ID
+          });
+
+          setAudioStatus("Now playing.");
+          return;
+        }
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+
+    if (player?.src && player.paused) {
+      isContinuousPlaying = true;
+
+      try {
+        await player.play();
+        setAudioStatus("Now playing.");
+      } catch {
+        setAudioStatus("Press Play again to start audio.");
+      }
+
+      return;
+    }
+  }
+
+  isContinuousPlaying = true;
+  await playCurrentAudio();
+});
+
+/* ==========================================
+   PAUSE BUTTON
+========================================== */
+
+$("pauseAudio")?.addEventListener("click", async () => {
+  isContinuousPlaying = false;
+
+  if (isNative && nativeAudioCreated && AudioPlayer) {
+    try {
+      await AudioPlayer.pause({
+        audioId: NATIVE_AUDIO_ID
+      });
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  $("audioPlayer")?.pause();
+  setAudioStatus("Audio paused.");
+});
+
+/* ==========================================
+   PREVIOUS
+========================================== */
+
+$("previousAudio")?.addEventListener("click", async () => {
+  if (!audioQueue.length) {
+    const ready = await prepareAudio();
+    if (!ready) return;
+  }
+
+  if (audioIndex > 0) {
+    audioIndex--;
+    lastAdvancedTrackKey = "";
+    isContinuousPlaying = true;
+    await playCurrentAudio();
+  } else {
+    setAudioStatus("This is the first Ayah.");
+  }
+});
+
+/* ==========================================
+   NEXT
+========================================== */
+
+$("nextAudio")?.addEventListener("click", async () => {
+  if (!audioQueue.length) {
+    const ready = await prepareAudio();
+    if (!ready) return;
+  }
+
+  isContinuousPlaying = true;
+
+  if (audioIndex < audioQueue.length - 1) {
+    audioIndex++;
+    lastAdvancedTrackKey = "";
+    await playCurrentAudio();
+  } else {
+    await playNextAutomatically();
+  }
+});
+
+/* ==========================================
+   HTML AUDIO ENDED
+========================================== */
+
+$("audioPlayer")?.addEventListener("ended", () => {
+  if (isContinuousPlaying) {
+    playNextAutomatically();
+  }
+});
+
+$("audioPlayer")?.addEventListener("error", () => {
+  if (isContinuousPlaying) {
+    isContinuousPlaying = false;
+
+    setAudioStatus(
+      "Audio connection interrupted. Press Play to try again."
+    );
+  }
+});
+
+/* ==========================================
+   CHANGE SURAH
+========================================== */
+
+$("audioSurah")?.addEventListener("change", async () => {
+  await stopAudio();
+
+  audioSurahNumber = Number($("audioSurah").value);
+
+  if ($("audioTitle")) {
+    $("audioTitle").textContent = "Choose Play to begin";
+  }
+
+  setAudioStatus("Surah selected. Press Play.");
+});
+
+/* ==========================================
+   CHANGE RECITER
+========================================== */
+
+$("audioReciter")?.addEventListener("change", async () => {
+  await stopAudio();
+
+  if ($("audioTitle")) {
+    $("audioTitle").textContent = "Choose Play to begin";
+  }
+
+  setAudioStatus("Reciter changed. Press Play.");
+});
+
+/* ==========================================
+   DOWNLOAD SELECTED SURAH
+========================================== */
+
+$("downloadAudio")?.addEventListener(
+  "click",
+  downloadSelectedAudio
+);
+
+async function downloadSelectedAudio() {
+  const surah = Number($("audioSurah")?.value);
+  const reciter = $("audioReciter")?.value;
+
+  if (!surah || !reciter) return;
+
+  if ($("downloadStatus")) {
+    $("downloadStatus").textContent =
+      "Preparing download...";
+  }
+
+  try {
+    const data = await apiGet(
+      `${API}/surah/${surah}/${reciter}`
+    );
+
+    let completed = 0;
+
+    for (const ayah of data.ayahs) {
+      const id =
+        `${reciter}-${surah}-${ayah.numberInSurah}`;
+
+      const existing = await getAudio(id);
+
+      if (!existing?.blob) {
+        const response = await fetch(ayah.audio);
+
+        if (!response.ok) {
+          throw new Error("Audio download failed");
+        }
+
+        await saveAudio(id, await response.blob());
+      }
+
+      completed++;
+
+      if ($("downloadStatus")) {
+        $("downloadStatus").textContent =
+          `Downloading... ${completed}/${data.ayahs.length}`;
+      }
+    }
+
+    if ($("downloadStatus")) {
+      $("downloadStatus").textContent =
+        "Download completed. Audio is saved on this device.";
+    }
+
+  } catch (error) {
+    console.error(error);
+
+    if ($("downloadStatus")) {
+      $("downloadStatus").textContent =
+        "Download failed. Check internet and device storage.";
+    }
+  }
+}
+
+/* ==========================================
+   DARK MODE
+========================================== */
+
+$("themeToggle")?.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+
+  const enabled =
+    document.body.classList.contains("dark");
+
+  localStorage.setItem(
+    "hgDarkMode",
+    enabled ? "1" : "0"
+  );
+
+  $("themeToggle").textContent =
+    enabled ? "☀️ Light Mode" : "🌙 Dark Mode";
+});
+
+if (localStorage.getItem("hgDarkMode") === "1") {
+  document.body.classList.add("dark");
+
+  if ($("themeToggle")) {
+    $("themeToggle").textContent = "☀️ Light Mode";
+  }
+}
+
+/* ==========================================
+   SERVICE WORKER
+========================================== */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .catch(console.error);
+  });
+}
+
+/* ==========================================
+   APP START
+========================================== */
+
+showPage("homePage");
+
                                        
