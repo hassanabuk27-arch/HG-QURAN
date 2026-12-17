@@ -7,10 +7,12 @@
   <meta name="theme-color" content="#064e3b">
   <meta name="description" content="HG QURAN - Read, Listen and Learn the Holy Quran">
   <title>HG QURAN</title>
+
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
 <header>
@@ -21,18 +23,24 @@
       <p>Read • Listen • Learn • Reflect</p>
     </div>
   </div>
+
   <button id="themeToggle">🌙 Dark Mode</button>
 </header>
 
 <main>
+
+  <!-- HOME PAGE -->
   <section id="homePage">
+
     <div class="welcome">
       <h2>Assalamu Alaikum</h2>
       <p>Welcome to HG QURAN</p>
+      <p>Read the Holy Quran and reflect on its message.</p>
     </div>
 
     <div class="menu-grid">
       <button id="openReader">📖 Read Quran</button>
+      <button id="continueReading">📖 Continue Reading</button>
       <button id="openAudio">🎧 Quran Audio</button>
       <button id="showBookmarks">🔖 My Bookmarks</button>
     </div>
@@ -41,32 +49,55 @@
       <h3>Daily Quran</h3>
       <p>Read, reflect and grow through the words of Allah.</p>
     </section>
+
   </section>
 
+  <!-- QURAN READER -->
   <section id="readerPage" hidden>
+
     <button class="backHome">← Home</button>
-    <h2>Read Quran</h2>
-    <input id="search" type="search" placeholder="Search Surah...">
-    <section id="surahList">Loading Surahs...</section>
+
+    <h2>📖 Read Quran</h2>
+
+    <input
+      id="search"
+      type="search"
+      placeholder="Search Surah by name or number..."
+    >
+
+    <section id="surahList">
+      Loading Surahs...
+    </section>
 
     <section id="reader" hidden>
+
       <button id="back">← Back to Surahs</button>
+
       <h2 id="surahTitle"></h2>
+
       <div id="ayahList"></div>
+
     </section>
+
   </section>
 
+  <!-- AUDIO PAGE -->
   <section id="audioPage" hidden>
+
     <button class="backHome">← Home</button>
+
     <h2>🎧 Quran Audio</h2>
+
     <p>Choose a Surah and listen to the Holy Quran.</p>
 
     <label for="audioSurah">Select Surah</label>
+
     <select id="audioSurah">
       <option value="">Loading Surahs...</option>
     </select>
 
     <label for="audioReciter">Select Reciter</label>
+
     <select id="audioReciter">
       <option value="ar.alafasy">Mishary Rashid Alafasy</option>
       <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
@@ -75,25 +106,56 @@
     </select>
 
     <div class="audio-panel">
+
       <h3 id="audioTitle">Choose a Surah</h3>
-      <audio id="audioPlayer" controls preload="none"></audio>
+
+      <audio
+        id="audioPlayer"
+        controls
+        preload="none">
+      </audio>
+
       <div class="audio-controls">
-        <button id="previousAudio">⏮ Previous</button>
-        <button id="playAudio">▶ Play</button>
-        <button id="nextAudio">Next ⏭</button>
+
+        <button id="previousAudio">
+          ⏮ Previous
+        </button>
+
+        <button id="playAudio">
+          ▶ Play
+        </button>
+
+        <button id="nextAudio">
+          Next ⏭
+        </button>
+
       </div>
-      <p id="audioStatus" aria-live="polite">Select a Surah to begin.</p>
+
+      <p id="audioStatus" aria-live="polite">
+        Select a Surah to begin.
+      </p>
+
     </div>
 
-    <button id="downloadAudio">Download Audio</button>
+    <button id="downloadAudio">
+      ⬇ Download Selected Surah
+    </button>
+
     <p id="downloadStatus" aria-live="polite"></p>
+
   </section>
 
+  <!-- BOOKMARKS PAGE -->
   <section id="bookmarksPage" hidden>
+
     <button class="backHome">← Home</button>
-    <h2>My Bookmarks</h2>
+
+    <h2>🔖 My Bookmarks</h2>
+
     <div id="bookmarkList"></div>
+
   </section>
+
 </main>
 
 <footer>
@@ -102,5 +164,6 @@
 </footer>
 
 <script src="app.js"></script>
+
 </body>
 </html>
