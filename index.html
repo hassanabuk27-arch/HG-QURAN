@@ -5,47 +5,69 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#064e3b">
-  <meta name="description" content="HG QURAN - Read, Listen and Learn">
+  <meta name="description" content="HG QURAN - Read, Listen and Learn the Holy Quran">
   <title>HG QURAN</title>
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <h1>HG QURAN</h1>
-    <p>Read • Listen • Learn • Reflect</p>
-    <button id="themeToggle">🌙 Dark Mode</button>
-  </header>
 
-  <main>
-    <section class="welcome">
-      <h2>Assalamu Alaikum</h2>
-      <p>Welcome to HG QURAN</p>
-      <button id="continueReading">Continue Reading</button>
-      <button id="showBookmarks">My Bookmarks</button>
-    </section>
+<header>
+  <div class="brand">
+    <img src="icon.svg" alt="HG QURAN Logo" width="65" height="65">
+    <div>
+      <h1>HG QURAN</h1>
+      <p>Read • Listen • Learn • Reflect</p>
+    </div>
+  </div>
+  <button id="themeToggle">🌙 Dark Mode</button>
+</header>
 
-    <section>
-      <input id="search" type="search" placeholder="Search Surah...">
-      <button id="downloadAll">Download All Surahs</button>
-      <p id="downloadStatus"></p>
-    </section>
+<main>
+  <section class="welcome">
+    <h2>Assalamu Alaikum</h2>
+    <p>Welcome to HG QURAN</p>
+    <button id="continueReading">Continue Reading</button>
+    <button id="showBookmarks">My Bookmarks</button>
+  </section>
 
-    <section id="surahList">
-      <p>Loading Surahs...</p>
-    </section>
+  <section class="tools">
+    <input id="search" type="search" placeholder="Search Surah...">
+    <button id="downloadAll">Download All Surahs</button>
+    <p id="downloadStatus" aria-live="polite"></p>
+  </section>
 
-    <section id="reader" hidden>
-      <button id="back">← Back to Surahs</button>
-      <h2 id="surahTitle"></h2>
-      <div id="ayahList"></div>
-    </section>
-  </main>
+  <section id="surahList">
+    <p>Loading Surahs...</p>
+  </section>
 
-  <footer>
-    <p>HG INTERNATIONAL © 2026</p>
-  </footer>
+  <section id="reader" hidden>
+    <button id="back">← Back to Surahs</button>
+    <h2 id="surahTitle"></h2>
 
-  <script src="app.js"></script>
+    <div class="audio-panel">
+      <h3>Quran Recitation</h3>
+      <label for="reciter">Choose Reciter</label>
+      <select id="reciter">
+        <option value="ar.alafasy">Mishary Rashid Alafasy</option>
+        <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
+        <option value="ar.husary">Mahmoud Khalil Al-Husary</option>
+        <option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option>
+      </select>
+      <audio id="audioPlayer" controls preload="none"></audio>
+      <p id="audioStatus" aria-live="polite">Choose a reciter to listen.</p>
+    </div>
+
+    <div id="ayahList"></div>
+  </section>
+</main>
+
+<footer>
+  <p>HG INTERNATIONAL © 2026</p>
+  <p>Read the Holy Quran. Reflect. Grow.</p>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>
