@@ -1,21 +1,19 @@
 
 const API = "https://api.alquran.cloud/v1";
 
-const surahList = document.getElementById("surahList");
-const reader = document.getElementById("reader");
-const ayahList = document.getElementById("ayahList");
-const search = document.getElementById("search");
-const audioPlayer = document.getElementById("audioPlayer");
-const reciterSelect = document.getElementById("reciter");
-const audioStatus = document.getElementById("audioStatus");
+const $ = id => document.getElementById(id);
+
+const homePage = $("homePage");
+const readerPage = $("readerPage");
+const audioPage = $("audioPage");
+const bookmarksPage = $("bookmarksPage");
+const reader = $("reader");
+const surahList = $("surahList");
+const ayahList = $("ayahList");
+const audioPlayer = $("audioPlayer");
 
 const DB_NAME = "HGQuranDB";
-
-let allSurahs = [];
-let currentSurah = null;
-let audioQueue = [];
-let audioIndex = 0;
-let bookmarkMode = false;
+const DB_VERSION = 2;
 
 const RECITERS = {
   "ar.alafasy": "Mishary Rashid Alafasy",
@@ -24,19 +22,30 @@ const RECITERS = {
   "ar.minshawi": "Mohamed Siddiq Al-Minshawi"
 };
 
+let allSurahs = [];
+let currentSurah = null;
+let audioQueue = [];
+let audioIndex = 0;
+let audioSurahNumber = 0;
+let audioUrls = [];
+let audioObjectUrl = null;
+let audioGeneration = 0;
+
 // DATABASE
 
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
 
     request.onupgradeneeded = () => {
       const db = request.result;
 
       if (!db.objectStoreNames.contains("surahs")) {
-        db.createObjectStore("surahs", {
-          keyPath: "number"
-        });
+        db.createObjectStore("surahs", { keyPath: "number" });
+      }
+
+      if (!db.objectStoreNames.contains("audio")) {
+        db.createObjectStore("audio", { keyPath: "id" });
       }
     };
 
@@ -45,47 +54,77 @@ function openDatabase() {
   });
 }
 
-async function saveSurah(number, data) {
+async function dbAction(store, mode, action) {
   const db = await openDatabase();
 
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction("surahs", "readwrite");
+    const tx = db.transaction(store, mode);
+    const request = action(tx.objectStore(store));
 
-    transaction.objectStore("surahs").put({
-      number,
-      data
-    });
-
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+    tx.onabort = () => reject(tx.error);
   });
+}
+
+async function saveSurah(number, data) {
+  return dbAction("surahs", "readwrite", store =>
+    store.put({ number, data })
+  );
 }
 
 async function getSurah(number) {
-  const db = await openDatabase();
-
-  return new Promise((resolve, reject) => {
-    const request = db.transaction("surahs")
-      .objectStore("surahs")
-      .get(number);
-
-    request.onsuccess = () => resolve(request.result?.data);
-    request.onerror = () => reject(request.error);
-  });
+  const result = await dbAction("surahs", "readonly", store =>
+    store.get(number)
+  );
+  return result?.data;
 }
 
 async function getCachedSurahs() {
-  const db = await openDatabase();
-
-  return new Promise((resolve, reject) => {
-    const request = db.transaction("surahs")
-      .objectStore("surahs")
-      .getAll();
-
-    request.onsuccess = () => resolve(request.result || []);
-    request.onerror = () => reject(request.error);
-  });
+  return dbAction("surahs", "readonly", store => store.getAll());
 }
+
+async function saveAudio(id, blob) {
+  return dbAction("audio", "readwrite", store =>
+    store.put({ id, blob })
+  );
+}
+
+async function getAudio(id) {
+  return dbAction("audio", "readonly", store => store.get(id));
+}
+
+// PAGE NAVIGATION
+
+function showPage(page) {
+  stopAudio();
+
+  homePage.hidden = page !== "home";
+  readerPage.hidden = page !== "reader";
+  audioPage.hidden = page !== "audio";
+  bookmarksPage.hidden = page !== "bookmarks";
+
+  if (page === "reader") {
+    reader.hidden = true;
+    surahList.hidden = false;
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("openReader").onclick = () => showPage("reader");
+$("openAudio").onclick = () => {
+  showPage("audio");
+  loadAudioSurahOptions();
+};
+$("showBookmarks").onclick = () => {
+  showPage("bookmarks");
+  displayBookmarks();
+};
+
+document.querySelectorAll(".backHome").forEach(button => {
+  button.onclick = () => showPage("home");
+});
 
 // LOAD SURAH LIST
 
@@ -94,17 +133,16 @@ async function loadSurahs() {
 
   try {
     const response = await fetch(`${API}/surah`);
-
-    if (!response.ok) throw new Error("Network error");
+    if (!response.ok) throw new Error();
 
     const result = await response.json();
-
-    if (result.code !== 200) throw new Error("API error");
+    if (result.code !== 200) throw new Error();
 
     allSurahs = result.data;
     displaySurahs(allSurahs);
+    loadAudioSurahOptions();
 
-  } catch (error) {
+  } catch {
     try {
       const cached = await getCachedSurahs();
 
@@ -117,34 +155,26 @@ async function loadSurahs() {
 
       if (allSurahs.length) {
         displaySurahs(allSurahs);
+        loadAudioSurahOptions();
       } else {
-        surahList.innerHTML =
-          "<p>Connect to the internet to load the Surah list.</p>";
+        surahList.textContent =
+          "Connect to the internet to load Surahs.";
       }
     } catch {
-      surahList.innerHTML =
-        "<p>Unable to load Surahs. Please try again.</p>";
+      surahList.textContent = "Unable to load Surahs.";
     }
   }
 }
 
 function displaySurahs(surahs) {
-  bookmarkMode = false;
-  surahList.hidden = false;
   surahList.innerHTML = "";
-
-  if (!surahs.length) {
-    surahList.innerHTML = "<p>No Surah found.</p>";
-    return;
-  }
 
   surahs.forEach(surah => {
     const card = document.createElement("div");
     card.className = "surah-card";
 
     const title = document.createElement("h3");
-    title.textContent =
-      `${surah.number}. ${surah.englishName}`;
+    title.textContent = `${surah.number}. ${surah.englishName}`;
 
     const info = document.createElement("p");
     info.textContent =
@@ -157,16 +187,17 @@ function displaySurahs(surahs) {
   });
 }
 
-// OPEN SURAH
+// READ QURAN
 
-async function openSurah(number, targetAyah = null) {
+async function openSurah(number, targetAyah = 1) {
   stopAudio();
 
-  surahList.hidden = true;
+  showPage("reader");
   reader.hidden = false;
-  reader.scrollIntoView({ behavior: "smooth" });
+  surahList.hidden = true;
 
-  ayahList.innerHTML = "<p>Loading Surah...</p>";
+  $("surahTitle").textContent = "Loading Surah...";
+  ayahList.innerHTML = "<p>Loading...</p>";
 
   try {
     let data = await getSurah(number);
@@ -176,11 +207,10 @@ async function openSurah(number, targetAyah = null) {
         `${API}/surah/${number}/editions/quran-uthmani,en.sahih`
       );
 
-      if (!response.ok) throw new Error("Download failed");
+      if (!response.ok) throw new Error();
 
       const result = await response.json();
-
-      if (result.code !== 200) throw new Error("API error");
+      if (result.code !== 200) throw new Error();
 
       data = result.data;
       await saveSurah(number, data);
@@ -191,11 +221,11 @@ async function openSurah(number, targetAyah = null) {
 
     currentSurah = arabic;
 
-    document.getElementById("surahTitle").textContent =
+    $("surahTitle").textContent =
       `${arabic.englishName} - ${arabic.name}`;
 
     localStorage.setItem("hgLastSurah", number);
-    localStorage.setItem("hgLastAyah", targetAyah || 1);
+    localStorage.setItem("hgLastAyah", targetAyah);
 
     ayahList.innerHTML = "";
 
@@ -216,45 +246,57 @@ async function openSurah(number, targetAyah = null) {
       translation.textContent = english.ayahs[index].text;
 
       const bookmark = document.createElement("button");
-      bookmark.textContent = isBookmarked(
-        number,
-        ayah.numberInSurah
-      ) ? "★ Saved" : "☆ Bookmark";
+      bookmark.textContent = isBookmarked(number, ayah.numberInSurah)
+        ? "★ Saved"
+        : "☆ Bookmark";
 
       bookmark.onclick = () => {
-        const saved = saveBookmark(
-          number,
-          ayah.numberInSurah
-        );
-
-        bookmark.textContent = saved
-          ? "★ Saved"
-          : "☆ Bookmark";
+        const saved = saveBookmark(number, ayah.numberInSurah);
+        bookmark.textContent = saved ? "★ Saved" : "☆ Bookmark";
       };
 
       card.append(heading, arabicText, translation, bookmark);
       ayahList.appendChild(card);
     });
 
-    if (targetAyah) {
-      setTimeout(() => {
-        document.getElementById(`ayah-${targetAyah}`)
-          ?.scrollIntoView({ behavior: "smooth" });
-      }, 200);
-    }
+    setTimeout(() => {
+      $(`ayah-${targetAyah}`)?.scrollIntoView({
+        behavior: "smooth"
+      });
+    }, 200);
 
-  } catch (error) {
-    ayahList.innerHTML =
-      "<p>This Surah is not available offline. Connect to the internet to download it.</p>";
+  } catch {
+    ayahList.textContent =
+      "This Surah is unavailable. Connect to the internet to download it.";
   }
 }
+
+$("back").onclick = () => {
+  stopAudio();
+  reader.hidden = true;
+  surahList.hidden = false;
+};
+
+// SEARCH
+
+$("search").oninput = () => {
+  const query = $("search").value.toLowerCase();
+
+  displaySurahs(allSurahs.filter(surah =>
+    surah.englishName.toLowerCase().includes(query) ||
+    surah.name.includes(query) ||
+    String(surah.number).includes(query)
+  ));
+};
 
 // BOOKMARKS
 
 function getBookmarks() {
-  return JSON.parse(
-    localStorage.getItem("hgBookmarks") || "[]"
-  );
+  try {
+    return JSON.parse(localStorage.getItem("hgBookmarks") || "[]");
+  } catch {
+    return [];
+  }
 }
 
 function isBookmarked(surah, ayah) {
@@ -272,254 +314,276 @@ function saveBookmark(surah, ayah) {
 
   if (index >= 0) {
     bookmarks.splice(index, 1);
-    localStorage.setItem(
-      "hgBookmarks",
-      JSON.stringify(bookmarks)
-    );
-    return false;
+  } else {
+    bookmarks.push({ surah, ayah });
   }
 
-  bookmarks.push({ surah, ayah });
-
-  localStorage.setItem(
-    "hgBookmarks",
-    JSON.stringify(bookmarks)
-  );
-
-  return true;
+  localStorage.setItem("hgBookmarks", JSON.stringify(bookmarks));
+  return index < 0;
 }
 
-document.getElementById("showBookmarks").onclick = () => {
+function displayBookmarks() {
+  const list = $("bookmarkList");
+  list.innerHTML = "";
+
   const bookmarks = getBookmarks();
 
-  stopAudio();
-  reader.hidden = true;
-  surahList.hidden = false;
-  surahList.innerHTML = "";
-
-  bookmarkMode = true;
-
-  const heading = document.createElement("h2");
-  heading.textContent = "My Bookmarks";
-  surahList.appendChild(heading);
-
   if (!bookmarks.length) {
-    surahList.innerHTML += "<p>No bookmarks saved yet.</p>";
+    list.textContent = "No bookmarks saved yet.";
     return;
   }
 
   bookmarks.forEach(item => {
-    const surah = allSurahs.find(
-      s => s.number === item.surah
-    );
-
+    const surah = allSurahs.find(s => s.number === item.surah);
     const button = document.createElement("button");
 
     button.textContent =
       `${surah?.englishName || "Surah " + item.surah} - Ayah ${item.ayah}`;
 
-    button.onclick = () =>
-      openSurah(item.surah, item.ayah);
-
-    surahList.appendChild(button);
+    button.onclick = () => openSurah(item.surah, item.ayah);
+    list.appendChild(button);
   });
-};
+}
 
 // CONTINUE READING
 
-document.getElementById("continueReading").onclick = () => {
+$("continueReading").onclick = () => {
   const number = Number(localStorage.getItem("hgLastSurah"));
   const ayah = Number(localStorage.getItem("hgLastAyah")) || 1;
 
   if (number) {
     openSurah(number, ayah);
   } else {
-    alert("Start reading first.");
+    showPage("reader");
   }
 };
 
-// BACK BUTTON
+// AUDIO SURAH LIST
 
-document.getElementById("back").onclick = () => {
-  stopAudio();
-  reader.hidden = true;
-  surahList.hidden = false;
-};
+function loadAudioSurahOptions() {
+  const select = $("audioSurah");
+  select.innerHTML = "";
 
-// SEARCH
+  allSurahs.forEach(surah => {
+    const option = document.createElement("option");
+    option.value = surah.number;
+    option.textContent =
+      `${surah.number}. ${surah.englishName} - ${surah.name}`;
+    select.appendChild(option);
+  });
 
-search.oninput = () => {
-  const query = search.value.toLowerCase();
-
-  displaySurahs(
-    allSurahs.filter(surah =>
-      surah.englishName.toLowerCase().includes(query) ||
-      surah.name.includes(query) ||
-      String(surah.number).includes(query)
-    )
-  );
-};
-
-// DOWNLOAD ALL SURAHS
-
-document.getElementById("downloadAll").onclick = async () => {
-  const button = document.getElementById("downloadAll");
-  const status = document.getElementById("downloadStatus");
-
-  if (!allSurahs.length) {
-    status.textContent =
-      "Connect to the internet before downloading.";
-    return;
+  if (allSurahs.length) {
+    select.value = String(audioSurahNumber || 1);
   }
-
-  button.disabled = true;
-
-  let completed = 0;
-
-  try {
-    for (const surah of allSurahs) {
-      if (await getSurah(surah.number)) {
-        completed++;
-        continue;
-      }
-
-      status.textContent =
-        `Downloading Surah ${surah.number} of 114...`;
-
-      const response = await fetch(
-        `${API}/surah/${surah.number}/editions/quran-uthmani,en.sahih`
-      );
-
-      if (!response.ok) throw new Error();
-
-      const result = await response.json();
-
-      if (result.code !== 200) throw new Error();
-
-      await saveSurah(surah.number, result.data);
-
-      completed++;
-    }
-
-    status.textContent =
-      `Download complete: ${completed} Surahs saved.`;
-
-  } catch {
-    status.textContent =
-      `Download interrupted after ${completed} Surahs. Try again.`;
-  }
-
-  button.disabled = false;
-};
+}
 
 // AUDIO PLAYER
 
 function stopAudio() {
+  audioGeneration++;
+
   audioPlayer.pause();
   audioPlayer.removeAttribute("src");
   audioPlayer.load();
 
-  audioQueue = [];
-  audioIndex = 0;
-
-  audioStatus.textContent = "Audio stopped.";
-}
-
-async function loadRecitation() {
-  if (!currentSurah) {
-    audioStatus.textContent = "Open a Surah first.";
-    return;
+  if (audioObjectUrl) {
+    URL.revokeObjectURL(audioObjectUrl);
+    audioObjectUrl = null;
   }
 
-  stopAudio();
+  audioQueue = [];
+  audioIndex = 0;
+}
 
-  const edition = reciterSelect.value;
+async function prepareAudio() {
+  const generation = ++audioGeneration;
 
-  audioStatus.textContent =
+  audioPlayer.pause();
+
+  if (audioObjectUrl) {
+    URL.revokeObjectURL(audioObjectUrl);
+    audioObjectUrl = null;
+  }
+
+  audioSurahNumber = Number($("audioSurah").value);
+  const edition = $("audioReciter").value;
+
+  if (!audioSurahNumber) return;
+
+  $("audioTitle").textContent =
+    allSurahs.find(s => s.number === audioSurahNumber)?.englishName || "Quran Audio";
+
+  $("audioStatus").textContent =
     `Loading ${RECITERS[edition]}...`;
 
   try {
     const response = await fetch(
-      `${API}/surah/${currentSurah.number}/${edition}`
+      `${API}/surah/${audioSurahNumber}/${edition}`
     );
 
     if (!response.ok) throw new Error();
 
     const result = await response.json();
-
     if (result.code !== 200) throw new Error();
 
-    audioQueue = result.data.ayahs
-      .map(ayah => ayah.audio)
-      .filter(Boolean);
+    if (generation !== audioGeneration) return;
 
-    if (!audioQueue.length) {
-      throw new Error("No audio available");
-    }
+    audioUrls = result.data.ayahs.map(ayah => ayah.audio);
+    audioQueue = result.data.ayahs.map((ayah, index) => ({
+      url: ayah.audio,
+      id: `${edition}-${audioSurahNumber}-${index + 1}`
+    }));
 
     audioIndex = 0;
 
-    playCurrentAyah();
+    $("audioStatus").textContent =
+      `${audioQueue.length} Ayahs ready. Press Play.`;
 
   } catch {
-    audioStatus.textContent =
-      "Unable to load audio. Check your internet connection or choose another reciter.";
+    $("audioStatus").textContent =
+      "Unable to load audio. Check your internet or try another reciter.";
   }
 }
 
-function playCurrentAyah() {
-  if (audioIndex >= audioQueue.length) {
-    audioStatus.textContent = "Surah recitation completed.";
+async function playCurrentAudio() {
+  if (!audioQueue.length) {
+    await prepareAudio();
+  }
+
+  if (!audioQueue.length) return;
+
+  const item = audioQueue[audioIndex];
+  if (!item) return;
+
+  try {
+    const saved = await getAudio(item.id);
+
+    if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
+
+    if (saved?.blob) {
+      audioObjectUrl = URL.createObjectURL(saved.blob);
+      audioPlayer.src = audioObjectUrl;
+      $("audioStatus").textContent =
+        `Playing downloaded Ayah ${audioIndex + 1}`;
+    } else {
+      audioPlayer.src = item.url;
+      $("audioStatus").textContent =
+        `Playing Ayah ${audioIndex + 1} of ${audioQueue.length}`;
+    }
+
+    await audioPlayer.play();
+
+  } catch {
+    $("audioStatus").textContent =
+      "Press Play again or check your internet connection.";
+  }
+}
+
+$("playAudio").onclick = async () => {
+  if (audioPlayer.paused && audioPlayer.src) {
+    audioPlayer.play().catch(() => {});
+  } else {
+    await playCurrentAudio();
+  }
+};
+
+$("nextAudio").onclick = async () => {
+  if (!audioQueue.length) await prepareAudio();
+
+  if (audioIndex < audioQueue.length - 1) {
+    audioIndex++;
+    await playCurrentAudio();
+  }
+};
+
+$("previousAudio").onclick = async () => {
+  if (audioIndex > 0) {
+    audioIndex--;
+    await playCurrentAudio();
+  }
+};
+
+audioPlayer.addEventListener("ended", async () => {
+  if (audioIndex < audioQueue.length - 1) {
+    audioIndex++;
+    await playCurrentAudio();
+  } else {
+    $("audioStatus").textContent = "Surah recitation completed.";
+  }
+});
+
+$("audioSurah").onchange = prepareAudio;
+$("audioReciter").onchange = prepareAudio;
+
+// DOWNLOAD SELECTED SURAH AUDIO
+
+$("downloadAudio").onclick = async () => {
+  const button = $("downloadAudio");
+  const status = $("downloadStatus");
+
+  if (!audioQueue.length) {
+    await prepareAudio();
+  }
+
+  if (!audioQueue.length) {
+    status.textContent = "Load a Surah first.";
     return;
   }
 
-  audioPlayer.src = audioQueue[audioIndex];
+  button.disabled = true;
 
-  audioStatus.textContent =
-    `Playing Ayah ${audioIndex + 1} of ${audioQueue.length}`;
+  const queue = [...audioQueue];
+  let completed = 0;
 
-  audioPlayer.play().catch(() => {
-    audioStatus.textContent =
-      "Press the Play button to start recitation.";
-  });
-}
+  try {
+    for (const item of queue) {
+      const existing = await getAudio(item.id);
 
-audioPlayer.addEventListener("ended", () => {
-  audioIndex++;
+      if (existing?.blob) {
+        completed++;
+        continue;
+      }
 
-  if (audioIndex < audioQueue.length) {
-    playCurrentAyah();
-  } else {
-    audioStatus.textContent =
-      "Surah recitation completed.";
+      status.textContent =
+        `Downloading audio ${completed + 1} of ${queue.length}...`;
+
+      const response = await fetch(item.url);
+      if (!response.ok) throw new Error();
+
+      const blob = await response.blob();
+      if (!blob.size) throw new Error();
+
+      await saveAudio(item.id, blob);
+      completed++;
+    }
+
+    status.textContent =
+      `Download complete! ${completed} Ayahs saved for offline listening.`;
+
+  } catch {
+    status.textContent =
+      `Download stopped after ${completed} Ayahs. Check your internet and try again.`;
   }
-});
 
-reciterSelect.addEventListener("change", () => {
-  if (currentSurah) loadRecitation();
-});
+  button.disabled = false;
+};
 
 // DARK MODE
 
-document.getElementById("themeToggle").onclick = () => {
+$("themeToggle").onclick = () => {
   document.body.classList.toggle("dark");
 
   const dark = document.body.classList.contains("dark");
 
-  localStorage.setItem(
-    "hgDarkMode",
-    dark ? "yes" : "no"
-  );
+  localStorage.setItem("hgDarkMode", dark ? "yes" : "no");
 
-  document.getElementById("themeToggle").textContent =
+  $("themeToggle").textContent =
     dark ? "☀️ Light Mode" : "🌙 Dark Mode";
 };
 
 if (localStorage.getItem("hgDarkMode") === "yes") {
   document.body.classList.add("dark");
-
-  document.getElementById("themeToggle").textContent =
-    "☀️ Light Mode";
+  $("themeToggle").textContent = "☀️ Light Mode";
 }
 
 // SERVICE WORKER
@@ -527,10 +591,11 @@ if (localStorage.getItem("hgDarkMode") === "yes") {
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("Service Worker:", error));
+      .catch(error => console.error(error));
   });
 }
 
-// START APP
+// START
 
 loadSurahs();
+    
