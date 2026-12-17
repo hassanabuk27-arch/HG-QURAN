@@ -499,7 +499,7 @@ async function setupNativeAudio(source) {
       await AudioPlayer.onAudioEnd(
         { audioId: NATIVE_AUDIO_ID },
         () => {
-          if (isContinuousPlaying) {
+          if (isContinuousPlaying && !isChangingTrack) {
             playNextAutomatically();
           }
         }
@@ -605,7 +605,11 @@ function clearPlayerSource() {
   }
 }
 
-async function stopAudio(invalidate = true, preserveContinuous = false) {
+async function stopAudio(
+  invalidate = true,
+  preserveContinuous = false,
+  preserveTransition = false
+) {
   if (invalidate) audioGeneration++;
 
   if (!preserveContinuous) {
@@ -626,8 +630,12 @@ async function stopAudio(invalidate = true, preserveContinuous = false) {
 
   audioQueue = [];
   audioIndex = 0;
-  isChangingTrack = false;
-  lastAdvancedTrackKey = "";
+
+  // A kiyaye kariyar sauyawa idan ana zuwa Surah ta gaba.
+  if (!preserveTransition) {
+    isChangingTrack = false;
+    lastAdvancedTrackKey = "";
+  }
 }
 
 /* ==========================================
@@ -649,7 +657,8 @@ async function prepareAudio(surahOverride, keepPlaying = false) {
   const shouldContinue = keepPlaying && isContinuousPlaying;
   const generation = ++audioGeneration;
 
-  await stopAudio(false, shouldContinue);
+  // Kada a saki transition lock yayin sauya Surah.
+  await stopAudio(false, shouldContinue, keepPlaying);
 
   audioSurahNumber = surah;
   setAudioStatus("Preparing audio...");
@@ -660,6 +669,21 @@ async function prepareAudio(surahOverride, keepPlaying = false) {
     );
 
     if (generation !== audioGeneration) return false;
+
+    if (!Array.isArray(data.ayahs) || !data.ayahs.length) {
+      throw new Error("No Ayahs returned.");
+    }
+
+    // Kada a bar wata aya a ɓoye idan babu audio link.
+    const missingAudio = data.ayahs.find(
+      ayah => !ayah.audio
+    );
+
+    if (missingAudio) {
+      throw new Error(
+        `Audio missing for Ayah ${missingAudio.numberInSurah}`
+      );
+    }
 
     const cached = await getAllAudio();
 
@@ -684,22 +708,46 @@ async function prepareAudio(surahOverride, keepPlaying = false) {
 
       setAudioStatus("Downloaded audio ready.");
     } else {
+      // API ayahs suna zuwa a jere; muna kiyaye wannan jerin.
       audioQueue = data.ayahs.map(ayah => ({
         id: `${reciter}-${surah}-${ayah.numberInSurah}`,
+        ayahNumber: Number(ayah.numberInSurah),
         url: ayah.audio
       }));
+    }
 
-      setAudioStatus("Audio ready.");
+    // Tabbatar da cewa jerin ayoyin bai rasa wata aya ba.
+    for (let i = 0; i < audioQueue.length; i++) {
+      const expected = i + 1;
+      const actual = audioQueue[i].ayahNumber ??
+        Number(audioQueue[i].id.slice(prefix.length));
+
+      if (actual !== expected) {
+        throw new Error(
+          `Ayah order problem: expected ${expected}, got ${actual}`
+        );
+      }
     }
 
     audioIndex = 0;
-    lastAdvancedTrackKey = "";
+
+    // Kada a share kariyar tsohuwar sanarwa yayin auto-transition.
+    if (!keepPlaying) {
+      lastAdvancedTrackKey = "";
+    }
+
+    setAudioStatus(
+      `Audio ready. ${audioQueue.length} Ayahs loaded in order.`
+    );
+
     return true;
 
   } catch (error) {
+    console.error("Prepare audio error:", error);
+
     if (generation === audioGeneration) {
       setAudioStatus(
-        "Unable to load audio. Check your internet connection."
+        "Audio could not load completely. No Ayah was skipped. Check internet and try again."
       );
     }
 
@@ -738,7 +786,10 @@ async function playCurrentAudio() {
         return false;
       }
 
-      setAudioStatus("Now playing. Background audio is enabled.");
+      setAudioStatus(
+        `Playing Surah ${audioSurahNumber}, Ayah ${audioIndex + 1}.`
+      );
+
       return true;
     }
 
@@ -757,6 +808,10 @@ async function playCurrentAudio() {
       player.dataset.objectUrl = url;
     }
 
+    if (!url) {
+      throw new Error("Audio URL is missing.");
+    }
+
     player.src = url;
     player.load();
 
@@ -767,7 +822,10 @@ async function playCurrentAudio() {
       return false;
     }
 
-    setAudioStatus("Now playing.");
+    setAudioStatus(
+      `Playing Surah ${audioSurahNumber}, Ayah ${audioIndex + 1}.`
+    );
+
     return true;
 
   } catch (error) {
@@ -775,7 +833,7 @@ async function playCurrentAudio() {
 
     if (generation === audioGeneration) {
       setAudioStatus(
-        "Playback could not start. Check your connection and press Play again."
+        `Ayah ${audioIndex + 1} could not play. Playback stopped so it will not skip this Ayah.`
       );
     }
 
@@ -785,7 +843,6 @@ async function playCurrentAudio() {
 
 /* ==========================================
    NEXT AYAH / NEXT SURAH
-   DUPLICATE END EVENT PROTECTION
 ========================================== */
 
 async function playNextAutomatically() {
@@ -794,7 +851,7 @@ async function playNextAutomatically() {
   const endedTrackKey =
     `${audioGeneration}:${audioSurahNumber}:${audioIndex}`;
 
-  // Hana sanarwar ƙarshen aya guda ta tsallake aya sau biyu.
+  // Hana aya guda ta wuce sau biyu saboda duplicate end event.
   if (lastAdvancedTrackKey === endedTrackKey) return;
 
   lastAdvancedTrackKey = endedTrackKey;
@@ -804,15 +861,24 @@ async function playNextAutomatically() {
     if (audioIndex < audioQueue.length - 1) {
       audioIndex++;
 
-      await playCurrentAudio();
+      const started = await playCurrentAudio();
+
+      if (!started) {
+        isContinuousPlaying = false;
+        setAudioStatus(
+          `An tsaya a Ayah ${audioIndex + 1}. Ba a tsallake ta ba. Duba internet sannan ka sake gwadawa.`
+        );
+      }
+
       return;
     }
 
+    // An gama Surah; sai a shiga Surah ta gaba.
     if (audioSurahNumber >= 114) {
       isContinuousPlaying = false;
 
       setAudioStatus(
-        "Alhamdulillah! Complete Quran playback finished."
+        "Alhamdulillah! An kammala karatun Al-Qur'ani."
       );
 
       if ($("audioTitle")) {
@@ -828,7 +894,7 @@ async function playNextAutomatically() {
       $("audioSurah").value = String(nextSurah);
     }
 
-    setAudioStatus("Moving to the next Surah...");
+    setAudioStatus("Ana shirya Surah ta gaba...");
 
     const ready = await prepareAudio(nextSurah, true);
 
@@ -836,20 +902,30 @@ async function playNextAutomatically() {
       isContinuousPlaying = false;
 
       setAudioStatus(
-        "Could not load the next Surah. Press Play to continue."
+        `Ba a samu Surah ${nextSurah} ba. Ba a tsallake zuwa wata Surah ba. Danna Play bayan an gyara internet.`
       );
+
       return;
     }
 
     if (isContinuousPlaying) {
-      await playCurrentAudio();
+      const started = await playCurrentAudio();
+
+      if (!started) {
+        isContinuousPlaying = false;
+        setAudioStatus(
+          `Surah ${nextSurah}, Ayah 1 ba ta kunna ba. Ba a tsallake ta ba.`
+        );
+      }
     }
 
   } catch (error) {
     console.error("Next Ayah error:", error);
-    isContinuousPlaying = false;
 
-    setAudioStatus("Audio stopped. Press Play to try again.");
+    isContinuousPlaying = false;
+    setAudioStatus(
+      "Audio ya tsaya saboda matsala. Ba a tsallake aya ba."
+    );
 
   } finally {
     isChangingTrack = false;
@@ -921,7 +997,12 @@ $("playAudio")?.addEventListener("click", async () => {
   }
 
   isContinuousPlaying = true;
-  await playCurrentAudio();
+
+  const started = await playCurrentAudio();
+
+  if (!started) {
+    isContinuousPlaying = false;
+  }
 });
 
 /* ==========================================
@@ -959,7 +1040,10 @@ $("previousAudio")?.addEventListener("click", async () => {
     audioIndex--;
     lastAdvancedTrackKey = "";
     isContinuousPlaying = true;
-    await playCurrentAudio();
+
+    const started = await playCurrentAudio();
+
+    if (!started) isContinuousPlaying = false;
   } else {
     setAudioStatus("This is the first Ayah.");
   }
@@ -980,7 +1064,10 @@ $("nextAudio")?.addEventListener("click", async () => {
   if (audioIndex < audioQueue.length - 1) {
     audioIndex++;
     lastAdvancedTrackKey = "";
-    await playCurrentAudio();
+
+    const started = await playCurrentAudio();
+
+    if (!started) isContinuousPlaying = false;
   } else {
     await playNextAutomatically();
   }
@@ -1001,7 +1088,7 @@ $("audioPlayer")?.addEventListener("error", () => {
     isContinuousPlaying = false;
 
     setAudioStatus(
-      "Audio connection interrupted. Press Play to try again."
+      "Audio connection interrupted. Playback stopped; the next Ayah will not be skipped."
     );
   }
 });
@@ -1146,5 +1233,3 @@ if ("serviceWorker" in navigator) {
 ========================================== */
 
 showPage("homePage");
-
-                                       
