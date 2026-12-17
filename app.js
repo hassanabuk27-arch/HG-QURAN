@@ -1,10 +1,9 @@
 
 // HG QURAN - APP.JS
-// Quran reading, English translation, bookmarks and audio.
+// Quran reader, translation, bookmarks, audio and offline storage.
 
 const API = "https://api.alquran.cloud/v1";
-
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 let allSurahs = [];
 let currentSurah = null;
@@ -21,14 +20,10 @@ function openDB() {
 
     request.onupgradeneeded = () => {
       const db = request.result;
-
-      if (!db.objectStoreNames.contains("surahs")) {
+      if (!db.objectStoreNames.contains("surahs"))
         db.createObjectStore("surahs", { keyPath: "number" });
-      }
-
-      if (!db.objectStoreNames.contains("audio")) {
+      if (!db.objectStoreNames.contains("audio"))
         db.createObjectStore("audio", { keyPath: "id" });
-      }
     };
 
     request.onsuccess = () => resolve(request.result);
@@ -38,63 +33,52 @@ function openDB() {
 
 async function dbAction(store, mode, action) {
   const db = await openDB();
-
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(store, mode);
-    const objectStore = transaction.objectStore(store);
-    let result;
+    const tx = db.transaction(store, mode);
+    let request;
 
     try {
-      result = action(objectStore);
+      request = action(tx.objectStore(store));
     } catch (error) {
       db.close();
       reject(error);
       return;
     }
 
-    transaction.oncomplete = () => {
+    tx.oncomplete = () => {
       db.close();
-      resolve(result?.result);
+      resolve(request?.result);
     };
-
-    transaction.onerror = () => {
+    tx.onerror = () => {
       db.close();
-      reject(transaction.error);
+      reject(tx.error);
     };
   });
 }
 
-const saveSurah = (surah) =>
-  dbAction("surahs", "readwrite", store => store.put(surah));
+const saveSurah = data =>
+  dbAction("surahs", "readwrite", s => s.put(data));
 
-const getSurah = (number) =>
-  dbAction("surahs", "readonly", store => store.get(number));
+const getSurah = number =>
+  dbAction("surahs", "readonly", s => s.get(number));
 
 const getAllSurahs = () =>
-  dbAction("surahs", "readonly", store => store.getAll());
+  dbAction("surahs", "readonly", s => s.getAll());
 
 const saveAudio = (id, blob) =>
-  dbAction("audio", "readwrite", store => store.put({ id, blob }));
+  dbAction("audio", "readwrite", s => s.put({ id, blob }));
 
-const getAudio = (id) =>
-  dbAction("audio", "readonly", store => store.get(id));
+const getAudio = id =>
+  dbAction("audio", "readonly", s => s.get(id));
 
 const getAllAudio = () =>
-  dbAction("audio", "readonly", store => store.getAll());
+  dbAction("audio", "readonly", s => s.getAll());
 
 async function apiGet(url) {
   const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Network request failed.");
-  }
-
+  if (!response.ok) throw new Error("Network request failed.");
   const json = await response.json();
-
-  if (json.code !== 200) {
-    throw new Error(json.status || "Unable to load Quran data.");
-  }
-
+  if (json.code !== 200) throw new Error("Unable to load Quran data.");
   return json.data;
 }
 
@@ -136,8 +120,7 @@ $("back")?.addEventListener("click", () => {
   $("surahList").hidden = false;
 });
 
-
-// QURAN SURAH LIST
+// SURAH LIST
 
 async function loadSurahs() {
   const list = $("surahList");
@@ -150,12 +133,8 @@ async function loadSurahs() {
     renderSurahList(allSurahs);
   } catch (error) {
     allSurahs = await getAllSurahs().catch(() => []);
-
-    if (allSurahs.length) {
-      renderSurahList(allSurahs);
-    } else {
-      list.textContent = "Internet connection is required for the first download.";
-    }
+    if (allSurahs.length) renderSurahList(allSurahs);
+    else list.textContent = "Internet connection is required for the first download.";
   }
 }
 
@@ -165,17 +144,10 @@ function renderSurahList(surahs) {
 
   list.innerHTML = "";
 
-  if (!surahs.length) {
-    list.textContent = "No Surahs found.";
-    return;
-  }
-
   surahs.forEach(surah => {
     const button = document.createElement("button");
     button.className = "surah-item";
-    button.textContent =
-      `${surah.number}. ${surah.englishName} (${surah.name})`;
-
+    button.textContent = `${surah.number}. ${surah.englishName} (${surah.name})`;
     button.addEventListener("click", () => openSurah(surah.number));
     list.appendChild(button);
   });
@@ -183,18 +155,14 @@ function renderSurahList(surahs) {
 
 $("search")?.addEventListener("input", event => {
   const query = event.target.value.trim().toLowerCase();
-
-  const filtered = allSurahs.filter(surah =>
-    String(surah.number).includes(query) ||
-    surah.name.toLowerCase().includes(query) ||
-    surah.englishName.toLowerCase().includes(query)
-  );
-
-  renderSurahList(filtered);
+  renderSurahList(allSurahs.filter(s =>
+    String(s.number).includes(query) ||
+    s.name.toLowerCase().includes(query) ||
+    s.englishName.toLowerCase().includes(query)
+  ));
 });
 
-
-// OPEN SURAH
+// QURAN READER
 
 async function openSurah(number) {
   $("surahList").hidden = true;
@@ -204,17 +172,19 @@ async function openSurah(number) {
   let data;
 
   try {
-    data = await apiGet(`${API}/surah/${number}/editions/quran-uthmani,en.sahih`);
+    const editions = await apiGet(
+      `${API}/surah/${number}/editions/quran-uthmani,en.sahih`
+    );
+
     data = {
       number,
-      arabic: data[0],
-      english: data[1]
+      arabic: editions[0],
+      english: editions[1]
     };
 
     await saveSurah(data);
   } catch (error) {
     data = await getSurah(number);
-
     if (!data) {
       $("surahTitle").textContent = "Unable to load Surah. Connect to the internet first.";
       return;
@@ -232,9 +202,22 @@ async function openSurah(number) {
   const container = $("ayahList");
   container.innerHTML = "";
 
+  // Bismillah is displayed separately, not counted as an Ayah.
+  // Al-Fatihah already includes it in the API text.
+  // At-Tawbah does not begin with Bismillah.
+  const showBismillah = number !== 1 && number !== 9;
+
   arabicAyahs.forEach((ayah, index) => {
     const block = document.createElement("article");
     block.className = "ayah";
+
+    if (index === 0 && showBismillah) {
+      const bismillah = document.createElement("p");
+      bismillah.className = "bismillah";
+      bismillah.dir = "rtl";
+      bismillah.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+      block.appendChild(bismillah);
+    }
 
     const arabic = document.createElement("p");
     arabic.className = "arabic";
@@ -247,7 +230,6 @@ async function openSurah(number) {
 
     const bookmark = document.createElement("button");
     bookmark.textContent = "🔖 Bookmark";
-
     bookmark.addEventListener("click", () => {
       addBookmark(number, ayah.numberInSurah);
       bookmark.textContent = "✓ Saved";
@@ -262,15 +244,10 @@ async function openSurah(number) {
 
 async function continueReading() {
   const number = Number(localStorage.getItem("hgLastReading"));
-
   showPage("readerPage");
   await loadSurahs();
-
-  if (number) {
-    openSurah(number);
-  }
+  if (number) await openSurah(number);
 }
-
 
 // BOOKMARKS
 
@@ -284,10 +261,7 @@ function getBookmarks() {
 
 function addBookmark(surah, ayah) {
   const bookmarks = getBookmarks();
-
-  if (!bookmarks.some(item =>
-    item.surah === surah && item.ayah === ayah
-  )) {
+  if (!bookmarks.some(x => x.surah === surah && x.ayah === ayah)) {
     bookmarks.push({ surah, ayah });
     localStorage.setItem("hgBookmarks", JSON.stringify(bookmarks));
   }
@@ -298,7 +272,6 @@ function renderBookmarks() {
   if (!container) return;
 
   container.innerHTML = "";
-
   const bookmarks = getBookmarks();
 
   if (!bookmarks.length) {
@@ -307,9 +280,10 @@ function renderBookmarks() {
   }
 
   bookmarks.forEach(item => {
+    const row = document.createElement("div");
     const button = document.createElement("button");
-
     const name = allSurahs.find(s => s.number === item.surah);
+
     button.textContent =
       `${name?.englishName || "Surah " + item.surah} - Ayah ${item.ayah}`;
 
@@ -321,20 +295,18 @@ function renderBookmarks() {
 
     const remove = document.createElement("button");
     remove.textContent = "Remove";
-
     remove.addEventListener("click", () => {
       const updated = getBookmarks().filter(b =>
         !(b.surah === item.surah && b.ayah === item.ayah)
       );
-
       localStorage.setItem("hgBookmarks", JSON.stringify(updated));
       renderBookmarks();
     });
 
-    container.append(button, remove);
+    row.append(button, remove);
+    container.appendChild(row);
   });
 }
-
 
 // AUDIO
 
@@ -350,21 +322,16 @@ async function loadAudioSurahs() {
   if (!select) return;
 
   try {
-    if (!allSurahs.length) {
-      allSurahs = await apiGet(`${API}/surah`);
-    }
-
+    if (!allSurahs.length) allSurahs = await apiGet(`${API}/surah`);
     select.innerHTML = "";
 
     allSurahs.forEach(surah => {
       const option = document.createElement("option");
       option.value = surah.number;
-      option.textContent =
-        `${surah.number}. ${surah.englishName}`;
+      option.textContent = `${surah.number}. ${surah.englishName}`;
       select.appendChild(option);
     });
-
-  } catch (error) {
+  } catch {
     select.innerHTML = '<option value="">Connect to internet first</option>';
     setAudioStatus("Unable to load Surah list.");
   }
@@ -372,6 +339,25 @@ async function loadAudioSurahs() {
 
 function setAudioStatus(message) {
   if ($("audioStatus")) $("audioStatus").textContent = message;
+}
+
+function stopAudio(invalidate = true) {
+  if (invalidate) audioGeneration++;
+
+  const player = $("audioPlayer");
+  if (player) {
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+
+    if (player.dataset.objectUrl) {
+      URL.revokeObjectURL(player.dataset.objectUrl);
+      delete player.dataset.objectUrl;
+    }
+  }
+
+  audioQueue = [];
+  audioIndex = 0;
 }
 
 async function prepareAudio() {
@@ -385,71 +371,46 @@ async function prepareAudio() {
 
   const generation = ++audioGeneration;
   stopAudio(false);
-
   setAudioStatus("Preparing audio...");
 
   try {
+    const data = await apiGet(`${API}/surah/${surah}/${reciter}`);
+    if (generation !== audioGeneration) return false;
+
     const cached = await getAllAudio();
+    if (generation !== audioGeneration) return false;
 
     const prefix = `${reciter}-${surah}-`;
     const saved = cached.filter(item => item.id.startsWith(prefix));
 
-    if (saved.length) {
+    // Use downloaded audio only when every Ayah is available.
+    if (saved.length === data.ayahs.length) {
       saved.sort((a, b) =>
         Number(a.id.slice(prefix.length)) -
         Number(b.id.slice(prefix.length))
       );
 
-      audioQueue = saved.map(item => ({
-        id: item.id,
-        blob: item.blob
+      audioQueue = saved.map(item => ({ id: item.id, blob: item.blob }));
+      setAudioStatus("Downloaded audio ready.");
+    } else {
+      audioQueue = data.ayahs.map(ayah => ({
+        id: `${reciter}-${surah}-${ayah.numberInSurah}`,
+        url: ayah.audio
       }));
-
-      audioIndex = 0;
-      setAudioStatus("Playing downloaded audio.");
-      return true;
+      setAudioStatus("Audio ready.");
     }
 
-    const data = await apiGet(
-      `${API}/surah/${surah}/${reciter}`
-    );
-
-    if (generation !== audioGeneration) return false;
-
-    audioQueue = data.ayahs.map(ayah => ({
-      id: `${reciter}-${surah}-${ayah.numberInSurah}`,
-      url: ayah.audio
-    }));
-
     audioIndex = 0;
-    setAudioStatus("Audio ready.");
     return true;
-
-  } catch (error) {
+  } catch {
     setAudioStatus("Unable to load audio. Check your internet connection.");
     return false;
   }
 }
 
-function stopAudio(invalidate = true) {
-  if (invalidate) audioGeneration++;
-
-  const player = $("audioPlayer");
-
-  if (player) {
-    player.pause();
-    player.removeAttribute("src");
-    player.load();
-  }
-
-  audioQueue = [];
-  audioIndex = 0;
-}
-
 async function playCurrentAudio() {
   if (!audioQueue.length) {
-    const ready = await prepareAudio();
-    if (!ready) return;
+    if (!await prepareAudio()) return;
   }
 
   const item = audioQueue[audioIndex];
@@ -458,33 +419,24 @@ async function playCurrentAudio() {
   const player = $("audioPlayer");
 
   try {
-    let url;
+    let url = item.url;
 
     if (item.blob) {
       url = URL.createObjectURL(item.blob);
-    } else {
-      url = item.url;
-    }
-
-    if (player.dataset.objectUrl) {
-      URL.revokeObjectURL(player.dataset.objectUrl);
-      delete player.dataset.objectUrl;
-    }
-
-    if (item.blob) {
       player.dataset.objectUrl = url;
     }
 
     player.src = url;
     player.load();
-
     await player.play();
 
-    $("audioTitle").textContent =
-      `Surah ${$("audioSurah").selectedOptions[0]?.textContent || ""} - Ayah ${audioIndex + 1}`;
+    if ($("audioTitle")) {
+      $("audioTitle").textContent =
+        `Surah ${$("audioSurah").selectedOptions[0]?.textContent || ""} - Ayah ${audioIndex + 1}`;
+    }
 
     setAudioStatus("Now playing.");
-  } catch (error) {
+  } catch {
     setAudioStatus("Playback could not start. Try again.");
   }
 }
@@ -492,28 +444,20 @@ async function playCurrentAudio() {
 $("playAudio")?.addEventListener("click", playCurrentAudio);
 
 $("previousAudio")?.addEventListener("click", async () => {
-  if (!audioQueue.length) {
-    if (!await prepareAudio()) return;
-  }
-
+  if (!audioQueue.length && !await prepareAudio()) return;
   audioIndex = Math.max(0, audioIndex - 1);
   playCurrentAudio();
 });
 
 $("nextAudio")?.addEventListener("click", async () => {
-  if (!audioQueue.length) {
-    if (!await prepareAudio()) return;
-  }
+  if (!audioQueue.length && !await prepareAudio()) return;
 
-  audioIndex++;
-
-  if (audioIndex >= audioQueue.length) {
+  if (audioIndex < audioQueue.length - 1) {
+    audioIndex++;
+    playCurrentAudio();
+  } else {
     setAudioStatus("Surah completed.");
-    audioIndex = audioQueue.length - 1;
-    return;
   }
-
-  playCurrentAudio();
 });
 
 $("audioPlayer")?.addEventListener("ended", () => {
@@ -530,86 +474,60 @@ $("downloadAudio")?.addEventListener("click", downloadSelectedAudio);
 async function downloadSelectedAudio() {
   const surah = Number($("audioSurah")?.value);
   const reciter = $("audioReciter")?.value;
-
   if (!surah || !reciter) return;
 
   $("downloadStatus").textContent = "Preparing download...";
 
   try {
-    const data = await apiGet(
-      `${API}/surah/${surah}/${reciter}`
-    );
-
+    const data = await apiGet(`${API}/surah/${surah}/${reciter}`);
     let completed = 0;
 
     for (const ayah of data.ayahs) {
       const id = `${reciter}-${surah}-${ayah.numberInSurah}`;
-
       const existing = await getAudio(id);
-      if (existing?.blob) {
-        completed++;
-        continue;
+
+      if (!existing?.blob) {
+        const response = await fetch(ayah.audio);
+        if (!response.ok) throw new Error("Audio download failed.");
+        await saveAudio(id, await response.blob());
       }
-
-      const response = await fetch(ayah.audio);
-
-      if (!response.ok) {
-        throw new Error("Audio download failed.");
-      }
-
-      const blob = await response.blob();
-
-      await saveAudio(id, blob);
 
       completed++;
-
       $("downloadStatus").textContent =
         `Downloading... ${completed}/${data.ayahs.length}`;
     }
 
     $("downloadStatus").textContent =
       "Download completed. Audio is saved on this device.";
-
-  } catch (error) {
+  } catch {
     $("downloadStatus").textContent =
       "Download failed. Check internet and device storage.";
   }
 }
 
-
 // DARK MODE
 
 $("themeToggle")?.addEventListener("click", () => {
   document.body.classList.toggle("dark");
-
   const enabled = document.body.classList.contains("dark");
-
   localStorage.setItem("hgDarkMode", enabled ? "1" : "0");
-
-  $("themeToggle").textContent =
-    enabled ? "☀️ Light Mode" : "🌙 Dark Mode";
+  $("themeToggle").textContent = enabled ? "☀️ Light Mode" : "🌙 Dark Mode";
 });
 
 if (localStorage.getItem("hgDarkMode") === "1") {
   document.body.classList.add("dark");
-
-  if ($("themeToggle")) {
-    $("themeToggle").textContent = "☀️ Light Mode";
-  }
+  if ($("themeToggle")) $("themeToggle").textContent = "☀️ Light Mode";
 }
-
 
 // SERVICE WORKER
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(error => {
-      console.error("Service worker registration failed:", error);
-    });
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
   });
 }
-
 
 // START APP
 
 showPage("homePage");
+      
