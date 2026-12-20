@@ -3186,3 +3186,80 @@ if (document.readyState === "loading") {
 } else {
   initializeHGQuran();
 }
+/* =========================================
+   HG QURAN — SECTION 8
+   FINAL INITIALIZATION
+   ========================================= */
+
+function hgSafeSetup(functionName) {
+  try {
+    if (typeof window[functionName] === "function") {
+      window[functionName]();
+    }
+  } catch (error) {
+    console.error(
+      "HG QURAN setup error:",
+      functionName,
+      error
+    );
+  }
+}
+
+function hgInitializeApp() {
+  try {
+    // Theme
+    if (typeof loadTheme === "function") {
+      loadTheme();
+    }
+
+    // Navigation
+    hgSafeSetup("setupNavigation");
+
+    // Qur'an
+    hgSafeSetup("loadSurahs");
+    hgSafeSetup("resumeLastReading");
+    hgSafeSetup("setupQuranAudioControls");
+    hgSafeSetup("setupBookmarkPage");
+
+    // Hadith and Duas
+    hgSafeSetup("setupHadithAndDuas");
+
+    // Academies
+    hgSafeSetup("setupAcademies");
+
+    // Student system
+    hgSafeSetup("setupStudentSystem");
+
+    // Examination
+    hgSafeSetup("setupExaminationSystem");
+
+    // Teacher system
+    hgSafeSetup("setupTeacherSystem");
+
+    // Initial pages
+    hgSafeSetup("renderHadithBooks");
+    hgSafeSetup("renderDuas");
+    hgSafeSetup("renderAcademy");
+    hgSafeSetup("renderIslamicStudies");
+    hgSafeSetup("renderIslamicBooks");
+    hgSafeSetup("renderStudentDashboard");
+    hgSafeSetup("renderMyProgress");
+    hgSafeSetup("renderExamList");
+    hgSafeSetup("renderTeacherDashboard");
+    hgSafeSetup("renderCertificatePage");
+
+    console.log("HG QURAN initialized.");
+  } catch (error) {
+    console.error("HG QURAN initialization failed:", error);
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    hgInitializeApp,
+    { once: true }
+  );
+} else {
+  hgInitializeApp();
+}
