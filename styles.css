@@ -539,3 +539,340 @@ body.dark .hadith-number {
     font-size: 23px;
   }
 }
+
+/* =========================================
+   HG QURAN — ACADEMY DESIGN
+   ========================================= */
+
+/* Academy introduction */
+
+#readingAcademyPage,
+#tajweedAcademyPage,
+#tafsirAcademyPage,
+#hadithAcademyPage,
+#islamicStudiesPage,
+#islamicBooksPage,
+#studentDashboardPage,
+#myProgressPage,
+#examsPage,
+#savedLessonsPage {
+  animation: pageFade .25s ease;
+}
+
+@keyframes pageFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Academy lesson containers */
+
+#readingAcademyLessons,
+#tajweedLessons,
+#tafsirLessons,
+#hadithAcademyLessons,
+#islamicStudiesLessons,
+#islamicBooksList,
+#studentStatistics,
+#studentRecentActivity,
+#learningProgress,
+#examCategories,
+#examContainer,
+#examResults,
+#savedLessonsList {
+  display: grid;
+  gap: 13px;
+  margin-top: 18px;
+}
+
+/* Reusable lesson cards */
+
+.academy-card,
+.lesson-card,
+.book-card,
+.progress-card,
+.exam-card,
+.dashboard-card,
+.saved-lesson-card {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--gold);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 10px 0;
+  box-shadow: 0 3px 12px #0000000a;
+}
+
+.academy-card h3,
+.lesson-card h3,
+.book-card h3,
+.progress-card h3,
+.exam-card h3,
+.dashboard-card h3 {
+  color: var(--green);
+  margin-top: 0;
+}
+
+.academy-card p,
+.lesson-card p,
+.book-card p,
+.progress-card p,
+.exam-card p,
+.dashboard-card p {
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.lesson-card button,
+.academy-card button,
+.book-card button,
+.exam-card button {
+  margin-top: 10px;
+}
+
+/* Lesson details */
+
+.lesson-content {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 15px 0;
+  line-height: 1.9;
+}
+
+.lesson-content h3,
+.lesson-content h4 {
+  color: var(--green);
+}
+
+.lesson-arabic {
+  direction: rtl;
+  text-align: right;
+  font-family: "Traditional Arabic", "Noto Naskh Arabic", serif;
+  font-size: 30px;
+  line-height: 2;
+  padding: 12px;
+}
+
+.lesson-example {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px;
+  margin: 12px 0;
+  line-height: 1.8;
+}
+
+.lesson-note {
+  background: var(--background);
+  border-left: 4px solid var(--gold);
+  padding: 13px;
+  margin: 12px 0;
+  border-radius: 8px;
+}
+
+/* Lesson navigation */
+
+.lesson-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+/* Student dashboard */
+
+#studentProfile {
+  background: var(--green);
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin: 15px 0;
+  line-height: 1.8;
+}
+
+#studentProfile h3 {
+  color: white;
+}
+
+.dashboard-grid,
+.statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.stat-number {
+  color: var(--green);
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Progress bars */
+
+.progress-track {
+  height: 12px;
+  background: var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--green-light);
+  border-radius: 20px;
+  transition: width .3s ease;
+}
+
+/* Examination */
+
+.question-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 18px;
+  border-radius: 14px;
+  margin: 15px 0;
+}
+
+.question-card h3 {
+  line-height: 1.7;
+}
+
+.answer-option {
+  display: block;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px;
+  margin: 9px 0;
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.answer-option input {
+  width: auto;
+  margin-right: 8px;
+}
+
+.exam-result {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+  margin: 15px 0;
+}
+
+.exam-score {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--green);
+}
+
+/* Books */
+
+.book-author {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 7px 0;
+}
+
+.book-description {
+  line-height: 1.8;
+}
+
+/* Saved lessons */
+
+.saved-lesson-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Search and focus accessibility */
+
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Dark mode academy */
+
+body.dark .academy-card,
+body.dark .lesson-card,
+body.dark .book-card,
+body.dark .progress-card,
+body.dark .exam-card,
+body.dark .dashboard-card,
+body.dark .saved-lesson-card,
+body.dark .lesson-content,
+body.dark .question-card,
+body.dark .exam-result {
+  background: var(--card);
+  color: var(--text);
+}
+
+body.dark .academy-card h3,
+body.dark .lesson-card h3,
+body.dark .book-card h3,
+body.dark .lesson-content h3,
+body.dark .lesson-content h4,
+body.dark .stat-number {
+  color: #e5c45b;
+}
+
+body.dark .lesson-example,
+body.dark .lesson-note,
+body.dark .answer-option {
+  background: #24372d;
+  color: var(--text);
+}
+
+/* Mobile academy layout */
+
+@media (max-width: 480px) {
+  .dashboard-grid,
+  .statistics-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .academy-card,
+  .lesson-card,
+  .book-card,
+  .progress-card,
+  .exam-card,
+  .dashboard-card {
+    padding: 14px;
+  }
+
+  .lesson-arabic {
+    font-size: 27px;
+  }
+
+  .lesson-navigation {
+    flex-direction: column;
+  }
+
+  .lesson-navigation button {
+    width: 100%;
+  }
+}
