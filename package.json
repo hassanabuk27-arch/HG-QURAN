@@ -1,15 +1,18 @@
-
 {
   "name": "hg-quran",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "HG QURAN Android Application",
+  "description": "HG QURAN - Quran, Hadith and Duas",
   "scripts": {
-    "build": "node scripts/copy-web.mjs && esbuild app.js --bundle --format=iife --outfile=www/app.bundle.js"
+    "build": "node scripts/copy-web.mjs && esbuild app.js --bundle --format=iife --outfile=www/app.bundle.js",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/network": "^7.0.0",
     "@mediagrid/capacitor-native-audio": "^2.0.0"
   },
   "devDependencies": {
