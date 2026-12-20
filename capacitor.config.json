@@ -1,5 +1,6 @@
 {
   "appId": "com.hginternational.hgquran",
   "appName": "HG QURAN",
-  "webDir": "www"
+  "webDir": "www",
+  "bundledWebRuntime": false
 }
