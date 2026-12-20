@@ -1,18 +1,21 @@
 {
+  "id": "./",
   "name": "HG QURAN",
   "short_name": "HG QURAN",
-  "description": "Read, Listen and Learn the Holy Quran",
+  "description": "Read the Holy Quran, explore Hadith collections and learn authentic Duas and Azkar.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#064e3b",
-  "theme_color": "#064e3b",
   "orientation": "portrait",
+  "background_color": "#f3f7f4",
+  "theme_color": "#064e3b",
+  "lang": "en",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
