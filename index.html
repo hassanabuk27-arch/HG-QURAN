@@ -5,14 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#064e3b">
-  <meta name="description" content="HG QURAN - Read, Listen and Learn the Holy Quran">
+  <meta name="description" content="HG QURAN - Quran, Hadith, Duas and Islamic Library">
   <title>HG QURAN</title>
-
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
 
 <header>
@@ -23,18 +21,17 @@
       <p>Read • Listen • Learn • Reflect</p>
     </div>
   </div>
-
   <button id="themeToggle">🌙 Dark Mode</button>
 </header>
 
 <main>
 
+  <!-- HOME -->
   <section id="homePage">
-
     <div class="welcome">
       <h2>Assalamu Alaikum</h2>
       <p>Welcome to HG QURAN</p>
-      <p>Read the Holy Quran and reflect on its message.</p>
+      <p>Read, listen and learn from the Quran and authentic Islamic sources.</p>
     </div>
 
     <div class="menu-grid">
@@ -42,59 +39,43 @@
       <button id="continueReading">📖 Continue Reading</button>
       <button id="openAudio">🎧 Quran Audio</button>
       <button id="showBookmarks">🔖 My Bookmarks</button>
+      <button id="openLibrary">📚 Islamic Library</button>
+      <button id="openDuas">🤲 Duas & Azkar</button>
     </div>
 
     <section class="daily">
       <h3>Daily Quran</h3>
       <p>Read, reflect and grow through the words of Allah.</p>
     </section>
-
   </section>
 
+  <!-- QURAN READER -->
   <section id="readerPage" hidden>
-
     <button class="backHome">← Home</button>
-
     <h2>📖 Read Quran</h2>
-
-    <input
-      id="search"
-      type="search"
-      placeholder="Search Surah by name or number..."
-    >
-
-    <section id="surahList">
-      Loading Surahs...
-    </section>
+    <input id="search" type="search"
+      placeholder="Search Surah by name or number...">
+    <section id="surahList">Loading Surahs...</section>
 
     <section id="reader" hidden>
-
       <button id="back">← Back to Surahs</button>
-
       <h2 id="surahTitle"></h2>
-
       <div id="ayahList"></div>
-
     </section>
-
   </section>
 
+  <!-- QURAN AUDIO -->
   <section id="audioPage" hidden>
-
     <button class="backHome">← Home</button>
-
     <h2>🎧 Quran Audio</h2>
-
     <p>Choose a Surah and listen to the Holy Quran.</p>
 
     <label for="audioSurah">Select Surah</label>
-
     <select id="audioSurah">
       <option value="">Loading Surahs...</option>
     </select>
 
     <label for="audioReciter">Select Reciter</label>
-
     <select id="audioReciter">
       <option value="ar.alafasy">Mishary Rashid Alafasy</option>
       <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
@@ -103,43 +84,75 @@
     </select>
 
     <div class="audio-panel">
-
       <h3 id="audioTitle">Choose a Surah</h3>
-
       <audio id="audioPlayer" controls preload="none"></audio>
-
       <div class="audio-controls">
-
         <button id="previousAudio">⏮ Previous</button>
-
         <button id="playAudio">▶ Play</button>
-
         <button id="nextAudio">Next ⏭</button>
-
       </div>
-
-      <p id="audioStatus" aria-live="polite">
-        Select a Surah to begin.
-      </p>
-
+      <p id="audioStatus" aria-live="polite">Select a Surah to begin.</p>
     </div>
 
-    <button id="downloadAudio">
-      ⬇ Download Selected Surah
-    </button>
-
+    <button id="downloadAudio">⬇ Download Selected Surah</button>
     <p id="downloadStatus" aria-live="polite"></p>
-
   </section>
 
+  <!-- QURAN BOOKMARKS -->
   <section id="bookmarksPage" hidden>
-
     <button class="backHome">← Home</button>
-
     <h2>🔖 My Bookmarks</h2>
-
     <div id="bookmarkList"></div>
+  </section>
 
+  <!-- ISLAMIC LIBRARY -->
+  <section id="libraryPage" hidden>
+    <button class="backHome">← Home</button>
+    <h2>📚 Islamic Library</h2>
+    <p>Explore Hadith collections in Arabic and English.</p>
+
+    <input id="hadithSearch" type="search"
+      placeholder="Search Hadith by words or number...">
+
+    <div id="hadithBooks" class="library-grid">
+      <p>Loading Islamic books...</p>
+    </div>
+
+    <section id="hadithReader" hidden>
+      <button id="backToHadithBooks">← Back to Books</button>
+      <h3 id="hadithBookTitle"></h3>
+      <p id="hadithBookInfo"></p>
+      <div id="hadithList"></div>
+      <button id="loadMoreHadith">Load More Hadiths</button>
+      <p id="hadithStatus" aria-live="polite"></p>
+    </section>
+  </section>
+
+  <!-- DUAS AND AZKAR -->
+  <section id="duasPage" hidden>
+    <button class="backHome">← Home</button>
+    <h2>🤲 Duas & Azkar</h2>
+    <p>Daily supplications and remembrance of Allah.</p>
+
+    <input id="duaSearch" type="search"
+      placeholder="Search Duas and Azkar...">
+
+    <div id="duaCategories" class="library-grid">
+      <button data-category="morning">🌅 Morning Azkar</button>
+      <button data-category="evening">🌇 Evening Azkar</button>
+      <button data-category="sleep">🌙 Before Sleeping</button>
+      <button data-category="wakeup">☀️ After Waking Up</button>
+      <button data-category="prayer">🕌 After Prayer</button>
+      <button data-category="home">🏠 Home Duas</button>
+      <button data-category="food">🍽️ Food Duas</button>
+      <button data-category="travel">✈️ Travel Duas</button>
+      <button data-category="forgiveness">🤲 Forgiveness</button>
+      <button data-category="protection">🛡️ Protection</button>
+      <button data-category="general">📖 General Duas</button>
+    </div>
+
+    <div id="duaList"></div>
+    <p id="duaStatus" aria-live="polite"></p>
   </section>
 
 </main>
@@ -150,6 +163,5 @@
 </footer>
 
 <script src="app.bundle.js"></script>
-
 </body>
 </html>
