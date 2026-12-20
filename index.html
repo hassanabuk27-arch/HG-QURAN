@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#064e3b">
 
-  <title>HG QURAN</title>
+  <meta name="description" content="HG QURAN — Read, learn and understand the Holy Qur'an, Hadith, Tajweed and Islamic knowledge.">
+
+  <title>HG QURAN | Learn • Read • Understand</title>
 
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -24,20 +26,25 @@
     </div>
   </div>
 
-  <button id="themeToggle" type="button">🌙 Dark Mode</button>
+  <button id="themeToggle" type="button">
+    🌙 Dark Mode
+  </button>
 </header>
 
 <main>
 
-  <!-- HOME PAGE -->
-  <section id="homePage">
+  <!-- ================= HOME PAGE ================= -->
+
+  <section id="homePage" class="page">
 
     <div class="welcome">
       <h2>Assalamu Alaikum</h2>
+
       <p>
-        Welcome to HG QURAN — your Islamic learning and Qur'an
-        education platform.
+        Welcome to HG QURAN — your Islamic learning
+        and Qur'an education platform.
       </p>
+
       <p>
         Read the Holy Qur'an, study Hadith, learn Tajweed,
         understand Tafsir and improve your Islamic knowledge.
@@ -50,6 +57,8 @@
         Seek beneficial knowledge and put what you learn into practice.
       </p>
     </div>
+
+    <h2>Qur'an & Worship</h2>
 
     <div class="menu-grid">
 
@@ -129,13 +138,35 @@
         🔖 Saved Lessons
       </button>
 
+      <button id="openStudentCourses" type="button"
+        onclick="showPage('studentCoursesPage')">
+        📚 Available Courses
+      </button>
+
+      <button id="openCertificates" type="button"
+        onclick="showPage('certificatesPage')">
+        🏅 My Certificates
+      </button>
+
+    </div>
+
+    <h2>Teacher Centre</h2>
+
+    <div class="menu-grid">
+
+      <button id="openTeacherDashboard" type="button"
+        onclick="showPage('teacherPage')">
+        👨‍🏫 Teacher Dashboard
+      </button>
+
     </div>
 
   </section>
 
 
-  <!-- QURAN READER -->
-  <section id="readerPage" hidden>
+  <!-- ================= QURAN READER ================= -->
+
+  <section id="readerPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -158,17 +189,18 @@
         ← Back to Surahs
       </button>
 
-      <h2 id="surahTitle"></h2>
+      <h2 id="readerTitle"></h2>
 
-      <div id="ayahList"></div>
+      <div id="readerContent"></div>
 
     </div>
 
   </section>
 
 
-  <!-- AUDIO PAGE -->
-  <section id="audioPage" hidden>
+  <!-- ================= AUDIO PAGE ================= -->
+
+  <section id="audioPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -184,9 +216,12 @@
         <option value="">Select Surah</option>
       </select>
 
-      <label for="reciterSelect">Choose Reciter</label>
+      <label for="reciterSelect">
+        Choose Reciter
+      </label>
 
       <select id="reciterSelect">
+
         <option value="ar.alafasy">
           Mishary Rashid Alafasy
         </option>
@@ -202,13 +237,14 @@
         <option value="ar.minshawi">
           Mohamed Siddiq Al-Minshawi
         </option>
+
       </select>
 
       <audio id="audioPlayer" controls></audio>
 
       <div class="audio-controls">
 
-        <button id="previousAudio" type="button">
+        <button id="previousAyah" type="button">
           ⏮ Previous
         </button>
 
@@ -216,7 +252,7 @@
           ▶ Play
         </button>
 
-        <button id="nextAudio" type="button">
+        <button id="nextAyah" type="button">
           Next ⏭
         </button>
 
@@ -243,8 +279,9 @@
   </section>
 
 
-  <!-- BOOKMARKS -->
-  <section id="bookmarksPage" hidden>
+  <!-- ================= BOOKMARKS ================= -->
+
+  <section id="bookmarksPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -252,13 +289,14 @@
 
     <h2>My Bookmarks</h2>
 
-    <div id="bookmarkList"></div>
+    <div id="bookmarksList"></div>
 
   </section>
 
 
-  <!-- HADITH LIBRARY -->
-  <section id="libraryPage" hidden>
+  <!-- ================= HADITH LIBRARY ================= -->
+
+  <section id="libraryPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -267,8 +305,8 @@
     <h2>Islamic Hadith Library</h2>
 
     <p>
-      Study authentic Hadith collections and learn from the
-      teachings of Prophet Muhammad ﷺ.
+      Study Hadith collections and learn from the teachings
+      of Prophet Muhammad ﷺ.
     </p>
 
     <input
@@ -300,11 +338,16 @@
 
     </div>
 
+    <h3>Saved Hadith</h3>
+
+    <div id="savedHadithList"></div>
+
   </section>
 
 
-  <!-- DUAS AND AZKAR -->
-  <section id="duasPage" hidden>
+  <!-- ================= DUAS & AZKAR ================= -->
+
+  <section id="duasPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -325,61 +368,62 @@
 
     <div id="duaCategories" class="dua-category-grid">
 
-      <button type="button" data-category="morning">
+      <button type="button" data-dua-category="morning">
         Morning Azkar
       </button>
 
-      <button type="button" data-category="evening">
+      <button type="button" data-dua-category="evening">
         Evening Azkar
       </button>
 
-      <button type="button" data-category="sleep">
+      <button type="button" data-dua-category="sleep">
         Before Sleeping
       </button>
 
-      <button type="button" data-category="waking">
+      <button type="button" data-dua-category="waking">
         After Waking
       </button>
 
-      <button type="button" data-category="food">
+      <button type="button" data-dua-category="food">
         Food & Drink
       </button>
 
-      <button type="button" data-category="home">
+      <button type="button" data-dua-category="home">
         Home & Family
       </button>
 
-      <button type="button" data-category="travel">
+      <button type="button" data-dua-category="travel">
         Travel Duas
       </button>
 
-      <button type="button" data-category="forgiveness">
+      <button type="button" data-dua-category="forgiveness">
         Forgiveness
       </button>
 
-      <button type="button" data-category="knowledge">
+      <button type="button" data-dua-category="knowledge">
         Seeking Knowledge
       </button>
 
-      <button type="button" data-category="protection">
+      <button type="button" data-dua-category="protection">
         Protection
       </button>
 
-      <button type="button" data-category="prayer">
+      <button type="button" data-dua-category="prayer">
         After Salah
       </button>
 
     </div>
 
-    <div id="duaList"></div>
+    <div id="duasList"></div>
 
     <p id="duaStatus"></p>
 
   </section>
 
 
-  <!-- QURAN READING ACADEMY -->
-  <section id="readingAcademyPage" hidden>
+  <!-- ================= READING ACADEMY ================= -->
+
+  <section id="readingAcademyPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -388,17 +432,20 @@
     <h2>Qur'an Reading Academy</h2>
 
     <p>
-      A structured learning programme designed to help students
-      progress from recognising Arabic letters to reading the Qur'an.
+      Learn Arabic letters, pronunciation foundations,
+      vowels, joining letters and Qur'an reading.
     </p>
 
     <div id="readingAcademyLessons"></div>
 
+    <div id="academyLessons" data-academy="reading"></div>
+
   </section>
 
 
-  <!-- TAJWEED ACADEMY -->
-  <section id="tajweedAcademyPage" hidden>
+  <!-- ================= TAJWEED ACADEMY ================= -->
+
+  <section id="tajweedAcademyPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -412,11 +459,14 @@
 
     <div id="tajweedLessons"></div>
 
+    <div data-academy="tajweed"></div>
+
   </section>
 
 
-  <!-- TAFSIR ACADEMY -->
-  <section id="tafsirAcademyPage" hidden>
+  <!-- ================= TAFSIR ACADEMY ================= -->
+
+  <section id="tafsirAcademyPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -431,11 +481,14 @@
 
     <div id="tafsirLessons"></div>
 
+    <div data-academy="tafsir"></div>
+
   </section>
 
 
-  <!-- HADITH SCIENCES ACADEMY -->
-  <section id="hadithAcademyPage" hidden>
+  <!-- ================= HADITH SCIENCES ACADEMY ================= -->
+
+  <section id="hadithAcademyPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -444,8 +497,8 @@
     <h2>Hadith Sciences Academy</h2>
 
     <p>
-      Understand Hadith terminology, narration, authentication
-      and the sciences used by Hadith scholars.
+      Understand Hadith terminology, narration,
+      authentication and the sciences used by Hadith scholars.
     </p>
 
     <div id="hadithAcademyLessons"></div>
@@ -453,8 +506,9 @@
   </section>
 
 
-  <!-- ISLAMIC STUDIES ACADEMY -->
-  <section id="islamicStudiesPage" hidden>
+  <!-- ================= ISLAMIC STUDIES ================= -->
+
+  <section id="islamicStudiesPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -471,8 +525,9 @@
   </section>
 
 
-  <!-- ISLAMIC BOOKS LIBRARY -->
-  <section id="islamicBooksPage" hidden>
+  <!-- ================= ISLAMIC BOOKS ================= -->
+
+  <section id="islamicBooksPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -490,16 +545,54 @@
   </section>
 
 
-  <!-- STUDENT DASHBOARD -->
-  <section id="studentDashboardPage" hidden>
+  <!-- ================= ACADEMY LESSON DETAIL ================= -->
+
+  <section id="academyLessonPage" class="page" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Back
+    </button>
+
+    <div id="academyLessonContent"></div>
+
+  </section>
+
+
+  <!-- ================= ISLAMIC STUDY DETAIL ================= -->
+
+  <section id="islamicStudyPage" class="page" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Back
+    </button>
+
+    <div id="islamicStudyContent"></div>
+
+  </section>
+
+
+  <!-- ================= ISLAMIC BOOK DETAIL ================= -->
+
+  <section id="islamicBookPage" class="page" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Back
+    </button>
+
+    <div id="islamicBookContent"></div>
+
+  </section>
+
+
+  <!-- ================= STUDENT DASHBOARD ================= -->
+
+  <section id="studentDashboardPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
     </button>
 
     <h2>Student Dashboard</h2>
-
-    <p>Welcome to your learning centre.</p>
 
     <div id="studentProfile"></div>
 
@@ -510,8 +603,9 @@
   </section>
 
 
-  <!-- LEARNING PROGRESS -->
-  <section id="myProgressPage" hidden>
+  <!-- ================= LEARNING PROGRESS ================= -->
+
+  <section id="myProgressPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -524,8 +618,9 @@
   </section>
 
 
-  <!-- EXAMINATIONS -->
-  <section id="examsPage" hidden>
+  <!-- ================= EXAMINATIONS ================= -->
+
+  <section id="examsPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -546,8 +641,22 @@
   </section>
 
 
-  <!-- SAVED LESSONS -->
-  <section id="savedLessonsPage" hidden>
+  <!-- ================= EXAM TAKING ================= -->
+
+  <section id="examTakingPage" class="page" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Back
+    </button>
+
+    <div id="examQuestionContainer"></div>
+
+  </section>
+
+
+  <!-- ================= SAVED LESSONS ================= -->
+
+  <section id="savedLessonsPage" class="page" hidden>
 
     <button class="backHome" data-home type="button">
       ← Home
@@ -556,6 +665,49 @@
     <h2>My Saved Lessons</h2>
 
     <div id="savedLessonsList"></div>
+
+  </section>
+
+
+  <!-- ================= TEACHER DASHBOARD ================= -->
+
+  <section id="teacherPage" class="page" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <div id="teacherDashboard"></div>
+
+  </section>
+
+
+  <!-- ================= STUDENT COURSES ================= -->
+
+  <section id="studentCoursesPage" class="page" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Available Courses</h2>
+
+    <div id="studentCourses"></div>
+
+  </section>
+
+
+  <!-- ================= CERTIFICATES ================= -->
+
+  <section id="certificatesPage" class="page" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>My Certificates</h2>
+
+    <div id="studentCertificates"></div>
 
   </section>
 
