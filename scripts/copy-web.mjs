@@ -1,19 +1,32 @@
+import fs from "node:fs";
+import path from "node:path";
 
-import { mkdir, copyFile } from "node:fs/promises";
+const root = process.cwd();
+const output = path.join(root, "www");
 
 const files = [
   "index.html",
   "styles.css",
-  "app.js",
   "manifest.webmanifest",
   "sw.js",
   "icon.svg"
 ];
 
-await mkdir("www", { recursive: true });
-
-for (const file of files) {
-  await copyFile(file, `www/${file}`);
+if (!fs.existsSync(output)) {
+  fs.mkdirSync(output, { recursive: true });
 }
 
-console.log("HG QURAN: All web files copied successfully.");
+for (const file of files) {
+  const source = path.join(root, file);
+  const destination = path.join(output, file);
+
+  if (!fs.existsSync(source)) {
+    console.warn(`Missing file: ${file}`);
+    continue;
+  }
+
+  fs.copyFileSync(source, destination);
+  console.log(`Copied: ${file}`);
+}
+
+console.log("HG QURAN web files copied successfully.");
