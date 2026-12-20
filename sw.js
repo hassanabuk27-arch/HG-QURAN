@@ -1,7 +1,6 @@
+const CACHE_NAME = "hg-quran-v2";
 
-const CACHE_NAME = "hg-quran-v5";
-
-const FILES = [
+const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css",
@@ -10,55 +9,70 @@ const FILES = [
   "./icon.svg"
 ];
 
+// Install
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(FILES))
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_FILES))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
+// Activate
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key =>
-            key.startsWith("hg-quran-") && key !== CACHE_NAME
-          )
+          .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
+// Fetch
 self.addEventListener("fetch", event => {
   const request = event.request;
-
-  if (request.method !== "GET") return;
-
   const url = new URL(request.url);
 
-  if (url.origin !== self.location.origin) return;
+  // Kada a cache API bayanai.
+  if (url.hostname === "api.alquran.cloud" ||
+      url.hostname === "hadithub.com") {
+    return;
+  }
+
+  // Kada a cache requests da ba GET ba.
+  if (request.method !== "GET") return;
 
   event.respondWith(
-    caches.match(request).then(async cached => {
+    caches.match(request).then(cached => {
       if (cached) return cached;
 
-      try {
-        const response = await fetch(request);
+      return fetch(request).then(response => {
+        if (
+          response &&
+          response.status === 200 &&
+          url.origin === self.location.origin
+        ) {
+          const copy = response.clone();
 
-        if (response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(request, copy);
+          });
         }
 
         return response;
-      } catch {
-        return new Response("Offline", {
-          status: 503
-        });
+      });
+    }).catch(() => {
+      if (request.mode === "navigate") {
+        return caches.match("./index.html");
       }
+
+      return new Response("Babu haɗin internet.", {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
     })
   );
 });
