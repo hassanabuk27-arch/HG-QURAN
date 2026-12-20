@@ -102,27 +102,23 @@ const pageIds = [
   "bookmarksPage",
   "libraryPage",
   "duasPage",
-
   "readingAcademyPage",
   "tajweedAcademyPage",
   "tafsirAcademyPage",
   "hadithAcademyPage",
   "islamicStudiesPage",
   "islamicBooksPage",
-
   "academyLessonPage",
   "islamicStudyPage",
   "islamicBookPage",
-
   "studentDashboardPage",
   "myProgressPage",
   "examsPage",
   "examTakingPage",
   "savedLessonsPage",
-
-  "teacherDashboardPage",
-  "teacherLessonPage",
-  "certificatePage"
+  "teacherPage",
+  "studentCoursesPage",
+  "certificatesPage"
 ];
 
 function showPage(pageId) {
@@ -3122,59 +3118,56 @@ function setupTeacherAndCertificateSystem() {
 }
 
 /* =========================================
-   HG QURAN — SASHE NA 8
-   MAIN APPLICATION INITIALIZATION
+   HG QURAN — FINAL INITIALIZATION
    ========================================= */
 
-function hgSafeRun(functionName) {
-  try {
-    if (typeof window[functionName] === "function") {
-      window[functionName]();
-    } else {
-      console.warn("HG QURAN: Function not found:", functionName);
-    }
-  } catch (error) {
-    console.error(
-      "HG QURAN initialization error:",
-      functionName,
-      error
-    );
-  }
-}
+// Make functions available to inline buttons
+Object.assign(window, {
+  showPage,
+  toggleAyahBookmark,
+  playAyah,
+  openSurah,
+  loadHadithBook,
+  toggleSaveHadith,
+  copyDua,
+  openAcademyLesson,
+  completeAcademyLesson,
+  openIslamicStudy,
+  openIslamicBook,
+  removeSavedLesson,
+  startExam,
+  selectExamAnswer,
+  previousExamQuestion,
+  nextExamQuestion,
+  submitExam,
+  renderExamList
+});
 
 function initializeHGQuran() {
-  console.log("HG QURAN is starting...");
+  try {
+    console.log("HG QURAN starting...");
 
-  // Navigation
-  hgSafeRun("setupNavigation");
+    setupNavigation();
+    loadSurahs();
+    resumeLastReading();
+    setupQuranAudioControls();
+    setupBookmarkPage();
+    setupHadithAndDuas();
+    setupAcademies();
+    setupStudentSystem();
+    setupExaminationSystem();
+    setupTeacherAndCertificateSystem();
 
-  // Qur'an
-  hgSafeRun("loadSurahs");
-  hgSafeRun("resumeLastReading");
+    renderTeacherCoursesForStudents();
+    renderCertificates();
 
-  // Audio and bookmarks
-  hgSafeRun("setupQuranAudioControls");
-  hgSafeRun("setupBookmarkPage");
+    showPage("homePage");
 
-  // Hadith and Duas
-  hgSafeRun("setupHadithAndDuas");
+    console.log("HG QURAN initialized successfully.");
 
-  // Learning Academies
-  hgSafeRun("setupAcademies");
-
-  // Student Dashboard
-  hgSafeRun("setupStudentSystem");
-
-  // Examination System
-  hgSafeRun("setupExaminationSystem");
-
-  // Teacher Dashboard and Certificates
-  hgSafeRun("setupTeacherAndCertificateSystem");
-
-  // Theme
-  hgSafeRun("loadTheme");
-
-  console.log("HG QURAN initialization completed.");
+  } catch (error) {
+    console.error("HG QURAN initialization failed:", error);
+  }
 }
 
 if (document.readyState === "loading") {
@@ -3186,80 +3179,5 @@ if (document.readyState === "loading") {
 } else {
   initializeHGQuran();
 }
-/* =========================================
-   HG QURAN — SECTION 8
-   FINAL INITIALIZATION
-   ========================================= */
 
-function hgSafeSetup(functionName) {
-  try {
-    if (typeof window[functionName] === "function") {
-      window[functionName]();
-    }
-  } catch (error) {
-    console.error(
-      "HG QURAN setup error:",
-      functionName,
-      error
-    );
-  }
-}
 
-function hgInitializeApp() {
-  try {
-    // Theme
-    if (typeof loadTheme === "function") {
-      loadTheme();
-    }
-
-    // Navigation
-    hgSafeSetup("setupNavigation");
-
-    // Qur'an
-    hgSafeSetup("loadSurahs");
-    hgSafeSetup("resumeLastReading");
-    hgSafeSetup("setupQuranAudioControls");
-    hgSafeSetup("setupBookmarkPage");
-
-    // Hadith and Duas
-    hgSafeSetup("setupHadithAndDuas");
-
-    // Academies
-    hgSafeSetup("setupAcademies");
-
-    // Student system
-    hgSafeSetup("setupStudentSystem");
-
-    // Examination
-    hgSafeSetup("setupExaminationSystem");
-
-    // Teacher system
-    hgSafeSetup("setupTeacherSystem");
-
-    // Initial pages
-    hgSafeSetup("renderHadithBooks");
-    hgSafeSetup("renderDuas");
-    hgSafeSetup("renderAcademy");
-    hgSafeSetup("renderIslamicStudies");
-    hgSafeSetup("renderIslamicBooks");
-    hgSafeSetup("renderStudentDashboard");
-    hgSafeSetup("renderMyProgress");
-    hgSafeSetup("renderExamList");
-    hgSafeSetup("renderTeacherDashboard");
-    hgSafeSetup("renderCertificatePage");
-
-    console.log("HG QURAN initialized.");
-  } catch (error) {
-    console.error("HG QURAN initialization failed:", error);
-  }
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    hgInitializeApp,
-    { once: true }
-  );
-} else {
-  hgInitializeApp();
-}
