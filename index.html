@@ -3,165 +3,573 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#064e3b">
-  <meta name="description" content="HG QURAN - Quran, Hadith, Duas and Islamic Library">
+
   <title>HG QURAN</title>
+
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
 <header>
   <div class="brand">
-    <img src="icon.svg" alt="HG QURAN" width="60">
+    <img src="icon.svg" alt="HG Quran Logo">
     <div>
       <h1>HG QURAN</h1>
-      <p>Read • Listen • Learn • Reflect</p>
+      <p>Learn • Read • Understand • Practice</p>
     </div>
   </div>
-  <button id="themeToggle">🌙 Dark Mode</button>
+
+  <button id="themeToggle" type="button">🌙 Dark Mode</button>
 </header>
 
 <main>
 
-  <!-- HOME -->
+  <!-- HOME PAGE -->
   <section id="homePage">
+
     <div class="welcome">
       <h2>Assalamu Alaikum</h2>
-      <p>Welcome to HG QURAN</p>
-      <p>Read, listen and learn from the Quran and authentic Islamic sources.</p>
+      <p>
+        Welcome to HG QURAN — your Islamic learning and Qur'an
+        education platform.
+      </p>
+      <p>
+        Read the Holy Qur'an, study Hadith, learn Tajweed,
+        understand Tafsir and improve your Islamic knowledge.
+      </p>
+    </div>
+
+    <div class="daily">
+      <h3>Your Journey of Knowledge</h3>
+      <p>
+        Seek beneficial knowledge and put what you learn into practice.
+      </p>
     </div>
 
     <div class="menu-grid">
-      <button id="openReader">📖 Read Quran</button>
-      <button id="continueReading">📖 Continue Reading</button>
-      <button id="openAudio">🎧 Quran Audio</button>
-      <button id="showBookmarks">🔖 My Bookmarks</button>
-      <button id="openLibrary">📚 Islamic Library</button>
-      <button id="openDuas">🤲 Duas & Azkar</button>
+
+      <button id="openReader" type="button">
+        📖 Read Qur'an
+      </button>
+
+      <button id="continueReading" type="button">
+        ▶ Continue Reading
+      </button>
+
+      <button id="openAudio" type="button">
+        🎧 Qur'an Audio
+      </button>
+
+      <button id="showBookmarks" type="button">
+        ⭐ Bookmarks
+      </button>
+
+      <button id="openLibrary" type="button">
+        📚 Hadith Library
+      </button>
+
+      <button id="openDuas" type="button">
+        🤲 Duas & Azkar
+      </button>
+
     </div>
 
-    <section class="daily">
-      <h3>Daily Quran</h3>
-      <p>Read, reflect and grow through the words of Allah.</p>
-    </section>
+    <h2>Islamic Academies</h2>
+
+    <div class="menu-grid">
+
+      <button id="openReadingAcademy" type="button">
+        📖 Qur'an Reading Academy
+      </button>
+
+      <button id="openTajweedAcademy" type="button">
+        🎙 Tajweed Academy
+      </button>
+
+      <button id="openTafsirAcademy" type="button">
+        📚 Tafsir Academy
+      </button>
+
+      <button id="openHadithAcademy" type="button">
+        📜 Hadith Sciences Academy
+      </button>
+
+      <button id="openIslamicStudies" type="button">
+        🕌 Islamic Studies Academy
+      </button>
+
+      <button id="openIslamicBooks" type="button">
+        📕 Islamic Books Library
+      </button>
+
+    </div>
+
+    <h2>Student Centre</h2>
+
+    <div class="menu-grid">
+
+      <button id="openStudentDashboard" type="button">
+        🎓 Student Dashboard
+      </button>
+
+      <button id="openMyProgress" type="button">
+        📊 My Learning Progress
+      </button>
+
+      <button id="openExams" type="button">
+        📝 Tests & Examinations
+      </button>
+
+      <button id="openSavedLessons" type="button">
+        🔖 Saved Lessons
+      </button>
+
+    </div>
+
   </section>
+
 
   <!-- QURAN READER -->
   <section id="readerPage" hidden>
-    <button class="backHome">← Home</button>
-    <h2>📖 Read Quran</h2>
-    <input id="search" type="search"
-      placeholder="Search Surah by name or number...">
-    <section id="surahList">Loading Surahs...</section>
 
-    <section id="reader" hidden>
-      <button id="back">← Back to Surahs</button>
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Holy Qur'an</h2>
+
+    <input
+      id="search"
+      type="search"
+      placeholder="Search Surah..."
+      autocomplete="off"
+    >
+
+    <div id="surahList"></div>
+
+    <div id="reader" hidden>
+
+      <button id="back" type="button">
+        ← Back to Surahs
+      </button>
+
       <h2 id="surahTitle"></h2>
+
       <div id="ayahList"></div>
-    </section>
+
+    </div>
+
   </section>
 
-  <!-- QURAN AUDIO -->
+
+  <!-- AUDIO PAGE -->
   <section id="audioPage" hidden>
-    <button class="backHome">← Home</button>
-    <h2>🎧 Quran Audio</h2>
-    <p>Choose a Surah and listen to the Holy Quran.</p>
 
-    <label for="audioSurah">Select Surah</label>
-    <select id="audioSurah">
-      <option value="">Loading Surahs...</option>
-    </select>
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
 
-    <label for="audioReciter">Select Reciter</label>
-    <select id="audioReciter">
-      <option value="ar.alafasy">Mishary Rashid Alafasy</option>
-      <option value="ar.abdurrahmaansudais">Abdurrahman As-Sudais</option>
-      <option value="ar.husary">Mahmoud Khalil Al-Husary</option>
-      <option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option>
-    </select>
+    <h2>Qur'an Audio</h2>
 
     <div class="audio-panel">
-      <h3 id="audioTitle">Choose a Surah</h3>
-      <audio id="audioPlayer" controls preload="none"></audio>
+
+      <h3>Choose Surah</h3>
+
+      <select id="audioSurahSelect">
+        <option value="">Select Surah</option>
+      </select>
+
+      <label for="reciterSelect">Choose Reciter</label>
+
+      <select id="reciterSelect">
+        <option value="ar.alafasy">
+          Mishary Rashid Alafasy
+        </option>
+
+        <option value="ar.abdurrahmaansudais">
+          Abdurrahman As-Sudais
+        </option>
+
+        <option value="ar.husary">
+          Mahmoud Khalil Al-Husary
+        </option>
+
+        <option value="ar.minshawi">
+          Mohamed Siddiq Al-Minshawi
+        </option>
+      </select>
+
+      <audio id="audioPlayer" controls></audio>
+
       <div class="audio-controls">
-        <button id="previousAudio">⏮ Previous</button>
-        <button id="playAudio">▶ Play</button>
-        <button id="nextAudio">Next ⏭</button>
+
+        <button id="previousAudio" type="button">
+          ⏮ Previous
+        </button>
+
+        <button id="playAudio" type="button">
+          ▶ Play
+        </button>
+
+        <button id="nextAudio" type="button">
+          Next ⏭
+        </button>
+
+        <button id="pauseAudio" type="button">
+          ⏸ Pause
+        </button>
+
+        <button id="stopAudio" type="button">
+          ⏹ Stop
+        </button>
+
       </div>
-      <p id="audioStatus" aria-live="polite">Select a Surah to begin.</p>
+
+      <p id="audioStatus"></p>
+
+      <button id="downloadAudio" type="button">
+        ⬇ Download Audio
+      </button>
+
+      <p id="downloadStatus"></p>
+
     </div>
 
-    <button id="downloadAudio">⬇ Download Selected Surah</button>
-    <p id="downloadStatus" aria-live="polite"></p>
   </section>
 
-  <!-- QURAN BOOKMARKS -->
+
+  <!-- BOOKMARKS -->
   <section id="bookmarksPage" hidden>
-    <button class="backHome">← Home</button>
-    <h2>🔖 My Bookmarks</h2>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>My Bookmarks</h2>
+
     <div id="bookmarkList"></div>
+
   </section>
 
-  <!-- ISLAMIC LIBRARY -->
+
+  <!-- HADITH LIBRARY -->
   <section id="libraryPage" hidden>
-    <button class="backHome">← Home</button>
-    <h2>📚 Islamic Library</h2>
-    <p>Explore Hadith collections in Arabic and English.</p>
 
-    <input id="hadithSearch" type="search"
-      placeholder="Search Hadith by words or number...">
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
 
-    <div id="hadithBooks" class="library-grid">
-      <p>Loading Islamic books...</p>
+    <h2>Islamic Hadith Library</h2>
+
+    <p>
+      Study authentic Hadith collections and learn from the
+      teachings of Prophet Muhammad ﷺ.
+    </p>
+
+    <input
+      id="hadithSearch"
+      type="search"
+      placeholder="Search Hadith..."
+      autocomplete="off"
+    >
+
+    <div id="hadithBooks"></div>
+
+    <div id="hadithReader" hidden>
+
+      <button id="backToHadithBooks" type="button">
+        ← Back to Hadith Books
+      </button>
+
+      <h2 id="hadithBookTitle"></h2>
+
+      <p id="hadithBookInfo"></p>
+
+      <div id="hadithList"></div>
+
+      <p id="hadithStatus"></p>
+
+      <button id="loadMoreHadith" type="button">
+        Load More Hadith
+      </button>
+
     </div>
 
-    <section id="hadithReader" hidden>
-      <button id="backToHadithBooks">← Back to Books</button>
-      <h3 id="hadithBookTitle"></h3>
-      <p id="hadithBookInfo"></p>
-      <div id="hadithList"></div>
-      <button id="loadMoreHadith">Load More Hadiths</button>
-      <p id="hadithStatus" aria-live="polite"></p>
-    </section>
   </section>
+
 
   <!-- DUAS AND AZKAR -->
   <section id="duasPage" hidden>
-    <button class="backHome">← Home</button>
-    <h2>🤲 Duas & Azkar</h2>
-    <p>Daily supplications and remembrance of Allah.</p>
 
-    <input id="duaSearch" type="search"
-      placeholder="Search Duas and Azkar...">
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
 
-    <div id="duaCategories" class="library-grid">
-      <button data-category="morning">🌅 Morning Azkar</button>
-      <button data-category="evening">🌇 Evening Azkar</button>
-      <button data-category="sleep">🌙 Before Sleeping</button>
-      <button data-category="wakeup">☀️ After Waking Up</button>
-      <button data-category="prayer">🕌 After Prayer</button>
-      <button data-category="home">🏠 Home Duas</button>
-      <button data-category="food">🍽️ Food Duas</button>
-      <button data-category="travel">✈️ Travel Duas</button>
-      <button data-category="forgiveness">🤲 Forgiveness</button>
-      <button data-category="protection">🛡️ Protection</button>
-      <button data-category="general">📖 General Duas</button>
+    <h2>Duas & Azkar</h2>
+
+    <p>
+      Learn authentic supplications and daily remembrance of Allah.
+    </p>
+
+    <input
+      id="duaSearch"
+      type="search"
+      placeholder="Search Duas..."
+      autocomplete="off"
+    >
+
+    <div id="duaCategories" class="dua-category-grid">
+
+      <button type="button" data-category="morning">
+        Morning Azkar
+      </button>
+
+      <button type="button" data-category="evening">
+        Evening Azkar
+      </button>
+
+      <button type="button" data-category="sleep">
+        Before Sleeping
+      </button>
+
+      <button type="button" data-category="waking">
+        After Waking
+      </button>
+
+      <button type="button" data-category="food">
+        Food & Drink
+      </button>
+
+      <button type="button" data-category="home">
+        Home & Family
+      </button>
+
+      <button type="button" data-category="travel">
+        Travel Duas
+      </button>
+
+      <button type="button" data-category="forgiveness">
+        Forgiveness
+      </button>
+
+      <button type="button" data-category="knowledge">
+        Seeking Knowledge
+      </button>
+
+      <button type="button" data-category="protection">
+        Protection
+      </button>
+
+      <button type="button" data-category="prayer">
+        After Salah
+      </button>
+
     </div>
 
     <div id="duaList"></div>
-    <p id="duaStatus" aria-live="polite"></p>
+
+    <p id="duaStatus"></p>
+
+  </section>
+
+
+  <!-- QURAN READING ACADEMY -->
+  <section id="readingAcademyPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Qur'an Reading Academy</h2>
+
+    <p>
+      A structured learning programme designed to help students
+      progress from recognising Arabic letters to reading the Qur'an.
+    </p>
+
+    <div id="readingAcademyLessons"></div>
+
+  </section>
+
+
+  <!-- TAJWEED ACADEMY -->
+  <section id="tajweedAcademyPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Tajweed Academy</h2>
+
+    <p>
+      Learn the rules of Qur'anic recitation step by step.
+    </p>
+
+    <div id="tajweedLessons"></div>
+
+  </section>
+
+
+  <!-- TAFSIR ACADEMY -->
+  <section id="tafsirAcademyPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Tafsir Academy</h2>
+
+    <p>
+      Study the meanings, explanations, context and lessons
+      of the Qur'an using reliable Tafsir sources.
+    </p>
+
+    <div id="tafsirLessons"></div>
+
+  </section>
+
+
+  <!-- HADITH SCIENCES ACADEMY -->
+  <section id="hadithAcademyPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Hadith Sciences Academy</h2>
+
+    <p>
+      Understand Hadith terminology, narration, authentication
+      and the sciences used by Hadith scholars.
+    </p>
+
+    <div id="hadithAcademyLessons"></div>
+
+  </section>
+
+
+  <!-- ISLAMIC STUDIES ACADEMY -->
+  <section id="islamicStudiesPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Islamic Studies Academy</h2>
+
+    <p>
+      Build a strong foundation in Islamic knowledge and practice.
+    </p>
+
+    <div id="islamicStudiesLessons"></div>
+
+  </section>
+
+
+  <!-- ISLAMIC BOOKS LIBRARY -->
+  <section id="islamicBooksPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Islamic Books Library</h2>
+
+    <p>
+      Explore Islamic books, their authors, subjects,
+      chapters and learning materials.
+    </p>
+
+    <div id="islamicBooksList"></div>
+
+  </section>
+
+
+  <!-- STUDENT DASHBOARD -->
+  <section id="studentDashboardPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Student Dashboard</h2>
+
+    <p>Welcome to your learning centre.</p>
+
+    <div id="studentProfile"></div>
+
+    <div id="studentStatistics"></div>
+
+    <div id="studentRecentActivity"></div>
+
+  </section>
+
+
+  <!-- LEARNING PROGRESS -->
+  <section id="myProgressPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>My Learning Progress</h2>
+
+    <div id="learningProgress"></div>
+
+  </section>
+
+
+  <!-- EXAMINATIONS -->
+  <section id="examsPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>Tests & Examinations</h2>
+
+    <p>
+      Test your understanding of the lessons you have studied.
+    </p>
+
+    <div id="examCategories"></div>
+
+    <div id="examContainer"></div>
+
+    <div id="examResults"></div>
+
+  </section>
+
+
+  <!-- SAVED LESSONS -->
+  <section id="savedLessonsPage" hidden>
+
+    <button class="backHome" data-home type="button">
+      ← Home
+    </button>
+
+    <h2>My Saved Lessons</h2>
+
+    <div id="savedLessonsList"></div>
+
   </section>
 
 </main>
 
+
 <footer>
-  <p>HG INTERNATIONAL © 2026</p>
-  <p>Read the Holy Quran. Reflect. Grow.</p>
+  <p>HG QURAN</p>
+  <p>Powered by HG INTERNATIONAL</p>
+  <p>© 2026 HG INTERNATIONAL. All Rights Reserved.</p>
 </footer>
 
+
 <script src="app.bundle.js"></script>
+
 </body>
 </html>
