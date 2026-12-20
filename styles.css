@@ -1,4 +1,3 @@
-
 :root {
   --green: #064e3b;
   --green-light: #087653;
@@ -8,6 +7,7 @@
   --card: #ffffff;
   --muted: #64746b;
   --border: #dce6df;
+  --danger: #b42318;
 }
 
 * {
@@ -42,6 +42,8 @@ header {
 }
 
 .brand img {
+  width: 55px;
+  height: 55px;
   border-radius: 14px;
 }
 
@@ -61,13 +63,17 @@ header button {
 
 main {
   width: 100%;
-  max-width: 850px;
+  max-width: 900px;
   margin: auto;
   padding: 18px;
 }
 
 section {
   margin-bottom: 20px;
+}
+
+h2, h3 {
+  color: var(--green);
 }
 
 .welcome,
@@ -87,7 +93,7 @@ section {
 button {
   background: var(--green);
   color: white;
-  border: none;
+  border: 0;
   padding: 13px 17px;
   border-radius: 10px;
   cursor: pointer;
@@ -137,11 +143,14 @@ label {
 .menu-grid button {
   min-height: 75px;
   font-size: 15px;
+  font-weight: bold;
 }
 
 .backHome {
   margin-bottom: 15px;
 }
+
+/* Quran */
 
 #surahList {
   display: grid;
@@ -221,6 +230,8 @@ label {
   margin-top: 10px;
 }
 
+/* Audio */
+
 .audio-panel {
   margin: 18px 0;
 }
@@ -249,6 +260,8 @@ audio {
   line-height: 1.6;
 }
 
+/* Bookmarks */
+
 #bookmarkList {
   display: grid;
   gap: 10px;
@@ -256,6 +269,184 @@ audio {
 
 #bookmarkList button {
   margin: 3px;
+}
+
+/* Islamic Library */
+
+#hadithBooks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.hadith-book,
+.hadith-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 9px #0000000a;
+}
+
+.hadith-book {
+  border-left: 5px solid var(--gold);
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  width: 100%;
+  margin: 0;
+  min-height: 100px;
+}
+
+.hadith-book strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.hadith-book small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#hadithBookTitle {
+  text-align: center;
+  margin-top: 20px;
+}
+
+#hadithBookInfo {
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.7;
+}
+
+.hadith-card {
+  text-align: left;
+}
+
+.hadith-number {
+  color: var(--green);
+  font-weight: bold;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.hadith-arabic {
+  direction: rtl;
+  text-align: right;
+  font-family: "Traditional Arabic", "Noto Naskh Arabic", serif;
+  font-size: 27px;
+  line-height: 2;
+  margin: 12px 0;
+  color: var(--text);
+}
+
+.hadith-translation {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.hadith-source {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.hadith-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+#hadithStatus,
+#duaStatus {
+  text-align: center;
+  color: var(--muted);
+  padding: 12px;
+  line-height: 1.7;
+}
+
+#loadMoreHadith {
+  display: block;
+  width: 100%;
+  margin: 18px auto;
+}
+
+/* Duas and Azkar */
+
+.dua-category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.dua-category-grid button {
+  min-height: 55px;
+  margin: 0;
+}
+
+.dua-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 17px;
+  margin: 12px 0;
+  box-shadow: 0 2px 9px #0000000a;
+}
+
+.dua-title {
+  color: var(--green);
+  font-weight: bold;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.dua-arabic {
+  direction: rtl;
+  text-align: right;
+  font-family: "Traditional Arabic", "Noto Naskh Arabic", serif;
+  font-size: 29px;
+  line-height: 2;
+  color: var(--text);
+  margin: 12px 0;
+}
+
+.dua-translation {
+  color: var(--muted);
+  line-height: 1.9;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 14px;
+}
+
+.dua-reference {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.dua-actions {
+  margin-top: 10px;
+}
+
+/* General */
+
+.empty-message {
+  background: var(--card);
+  border: 1px dashed var(--border);
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  color: var(--muted);
 }
 
 footer {
@@ -267,7 +458,7 @@ footer {
   margin-top: 25px;
 }
 
-/* DARK MODE */
+/* Dark mode */
 
 body.dark {
   --background: #101b17;
@@ -279,7 +470,10 @@ body.dark {
 
 body.dark .welcome h2,
 body.dark #surahTitle,
-body.dark .audio-panel h3 {
+body.dark .audio-panel h3,
+body.dark h2,
+body.dark h3,
+body.dark .dua-title {
   color: #e5c45b;
 }
 
@@ -293,7 +487,16 @@ body.dark .surah-item:hover {
   color: #e5c45b;
 }
 
-/* MOBILE */
+body.dark .hadith-book {
+  background: var(--card);
+  color: var(--text);
+}
+
+body.dark .hadith-number {
+  color: #e5c45b;
+}
+
+/* Mobile */
 
 @media (max-width: 480px) {
   main {
@@ -310,9 +513,22 @@ body.dark .surah-item:hover {
     font-size: 13px;
   }
 
+  #hadithBooks {
+    grid-template-columns: 1fr;
+  }
+
+  .dua-category-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .arabic,
   .bismillah {
     font-size: 27px;
+  }
+
+  .hadith-arabic,
+  .dua-arabic {
+    font-size: 25px;
   }
 
   .ayah {
@@ -322,4 +538,4 @@ body.dark .surah-item:hover {
   .brand h1 {
     font-size: 23px;
   }
-    }
+}
