@@ -102,23 +102,27 @@ const pageIds = [
   "bookmarksPage",
   "libraryPage",
   "duasPage",
+
   "readingAcademyPage",
   "tajweedAcademyPage",
   "tafsirAcademyPage",
   "hadithAcademyPage",
   "islamicStudiesPage",
   "islamicBooksPage",
+
+  "academyLessonPage",
+  "islamicStudyPage",
+  "islamicBookPage",
+
   "studentDashboardPage",
   "myProgressPage",
   "examsPage",
-  "savedLessonsPage"
-   "examsPage",
-"savedLessonsPage",
-"academyLessonPage",
-"islamicStudyPage",
-"islamicBookPage",
-"examTakingPage"
-];
+  "examTakingPage",
+  "savedLessonsPage",
+
+  "teacherDashboardPage",
+  "teacherLessonPage",
+  "certificatePage"
 ];
 
 function showPage(pageId) {
